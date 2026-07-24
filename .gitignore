@@ -1,0 +1,32 @@
+# Secrets & local config — NEVER commit these
+.env
+*.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+backend/dist/
+
+# Test / tooling artifacts
+e2e/test-results/
+e2e/playwright-report/
+coverage/
+*.log
+
+# Database dumps & backups (may contain personal data + password hashes)
+*.dump
+*.sql.gz
+db/backup-*.sql
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.thumbnail
+*.swp
+.idea/
+.vscode/

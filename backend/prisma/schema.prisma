@@ -1,0 +1,132 @@
+// Mirrors the legacy db/init.sql DDL exactly — existing (pre-Prisma) database
+// volumes are baselined against migration `0_init` at startup, so this schema
+// must stay byte-compatible with what those databases already contain.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Subject {
+  id        String   @id
+  name      String
+  sex       String   @db.Char(1)
+  birthDate DateTime @map("birth_date") @db.Date
+
+  measurements MeasurementSession[]
+  goals        Goal[]
+  users        AppUser[]
+
+  @@map("subject")
+}
+
+/// One measurement session per (subject, date). All measurement columns are
+/// nullable on purpose: a blank field is stored as NULL, never a fake 0.
+model MeasurementSession {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subjectId   String   @map("subject_id")
+  date        DateTime @db.Date
+  evaluatedBy String?  @map("evaluated_by")
+
+  pesoKg     Decimal? @map("peso_kg") @db.Decimal(5, 1)
+  estaturaCm Decimal? @map("estatura_cm") @db.Decimal(5, 1)
+
+  grasaPct        Decimal? @map("grasa_pct") @db.Decimal(5, 2)
+  musculoPct      Decimal? @map("musculo_pct") @db.Decimal(5, 2)
+  masaVisceralPct Decimal? @map("masa_visceral_pct") @db.Decimal(5, 1)
+  masaOseaPct     Decimal? @map("masa_osea_pct") @db.Decimal(5, 2)
+
+  circBrazo          Decimal? @map("circ_brazo") @db.Decimal(5, 1)
+  circBrazoContraido Decimal? @map("circ_brazo_contraido") @db.Decimal(5, 1)
+  circCintura        Decimal? @map("circ_cintura") @db.Decimal(5, 1)
+  circAbdomen        Decimal? @map("circ_abdomen") @db.Decimal(5, 1)
+  circCadera         Decimal? @map("circ_cadera") @db.Decimal(5, 1)
+  circMusloSuperior  Decimal? @map("circ_muslo_superior") @db.Decimal(5, 1)
+  circMusloInferior  Decimal? @map("circ_muslo_inferior") @db.Decimal(5, 1)
+  circPantorrilla    Decimal? @map("circ_pantorrilla") @db.Decimal(5, 1)
+
+  pliegueTricep       Decimal? @map("pliegue_tricep") @db.Decimal(5, 1)
+  pliegueBicep        Decimal? @map("pliegue_bicep") @db.Decimal(5, 1)
+  pliegueSubescapular Decimal? @map("pliegue_subescapular") @db.Decimal(5, 1)
+  pliegueCrestaIliaca Decimal? @map("pliegue_cresta_iliaca") @db.Decimal(5, 1)
+  pliegueSupraespinal Decimal? @map("pliegue_supraespinal") @db.Decimal(5, 1)
+  pliegueAbdominal    Decimal? @map("pliegue_abdominal") @db.Decimal(5, 1)
+  pliegueMuslo        Decimal? @map("pliegue_muslo") @db.Decimal(5, 1)
+  plieguePantorrilla  Decimal? @map("pliegue_pantorrilla") @db.Decimal(5, 1)
+
+  diametroHumeral       Decimal? @map("diametro_humeral") @db.Decimal(4, 2)
+  diametroFemoral       Decimal? @map("diametro_femoral") @db.Decimal(4, 2)
+  diametroBioestiloideo Decimal? @map("diametro_bioestiloideo") @db.Decimal(4, 2)
+
+  endomorfia Decimal? @db.Decimal(7, 4)
+  mesomorfia Decimal? @db.Decimal(7, 4)
+  ectomorfia Decimal? @db.Decimal(7, 4)
+
+  notes String?
+
+  subject Subject @relation(fields: [subjectId], references: [id])
+
+  @@unique([subjectId, date])
+  @@map("session")
+}
+
+model Goal {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subjectId   String    @map("subject_id")
+  metricKey   String    @map("metric_key")
+  targetValue Decimal?  @map("target_value") @db.Decimal
+  dueDate     DateTime? @map("due_date") @db.Date
+
+  subject Subject @relation(fields: [subjectId], references: [id])
+
+  // Added by migration 20260705000001 — the goals feature upserts on this pair.
+  @@unique([subjectId, metricKey])
+  @@map("goal")
+}
+
+/// Login accounts. A CHECK constraint (in the migration SQL) enforces
+/// `admin ⇒ subject_id IS NULL` and `user ⇒ subject_id IS NOT NULL`.
+model AppUser {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username     String   @unique
+  passwordHash String   @map("password_hash")
+  role         String
+  subjectId    String?  @map("subject_id")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  subject  Subject?      @relation(fields: [subjectId], references: [id])
+  sessions UserSession[]
+
+  @@map("app_user")
+}
+
+model UserSession {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  tokenHash String   @unique @map("token_hash")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+
+  user AppUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_session")
+}
+
+/// Append-only audit trail. actor_id has no FK on purpose: the log entry
+/// must survive the actor's deletion.
+model AuditLog {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  at         DateTime @default(now()) @db.Timestamptz(6)
+  actorId    String?  @map("actor_id") @db.Uuid
+  actor      String
+  action     String
+  targetType String?  @map("target_type")
+  targetId   String?  @map("target_id")
+  detail     Json?
+
+  @@map("audit_log")
+}

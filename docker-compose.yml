@@ -1,0 +1,50 @@
+services:
+  frontend:
+    build: ./frontend
+    # Exposed on all interfaces so other machines on the LAN can reach it.
+    # If you later switch to the Cloudflare Tunnel as the only way in, bind
+    # back to localhost with "127.0.0.1:${APP_PORT:-7777}:80".
+    ports:
+      - "${APP_PORT:-7777}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      PORT: "4000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:4000/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    env_file: .env
+    # No host port mapping: the API reaches Postgres over the internal
+    # docker network. For occasional maintenance from this machine only,
+    # temporarily add:
+    #   ports:
+    #     - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

@@ -1,0 +1,228 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens. Semantic roles only — components never reference raw hex.
+ * Light is the default; `.dark` swaps the same roles for the dark surface.
+ * The sage accent is the app's single brand hue (InBody-inspired), with a
+ * darker `chart-line` step so 2px strokes keep contrast on the light surface.
+ */
+:root {
+  --background: #f2f4f6;
+  --card: #ffffff;
+  --card-translucent: rgba(255, 255, 255, 0.82);
+  --popover: #ffffff;
+  --foreground: #1a2027;
+  --body: #3f4750;
+  --muted-foreground: #68727d;
+  --faint-foreground: #98a1ab;
+  --border: #e5e8ec;
+  --input-border: #d8dce2;
+  --input: #f4f6f8;
+  --track: #e8ebee;
+  --ring: #4f9c7c;
+
+  --primary: #418168;
+  --primary-strong: #396f5a;
+  --primary-soft: rgba(79, 156, 124, 0.13);
+  --primary-foreground: #ffffff;
+  --accent-gradient-from: #6cb797;
+  --accent-gradient-to: #418168;
+
+  --destructive: #d9534f;
+  --destructive-foreground: #ffffff;
+
+  /* Band/status tones: -bg is a tint for pills, -text clears 4.5:1 on it. */
+  --tone-good: #418168;
+  --tone-good-bg: rgba(79, 156, 124, 0.14);
+  --tone-good-text: #2a5f49;
+  --tone-ok: #4079ab;
+  --tone-ok-bg: rgba(77, 144, 196, 0.14);
+  --tone-ok-text: #2d5d87;
+  --tone-warn: #c08618;
+  --tone-warn-bg: rgba(221, 161, 58, 0.16);
+  --tone-warn-text: #7d5a10;
+  --tone-bad: #cb4844;
+  --tone-bad-bg: rgba(217, 83, 79, 0.13);
+  --tone-bad-text: #a43532;
+  --tone-neutral: #8b949e;
+  --tone-neutral-bg: rgba(152, 161, 171, 0.16);
+  --tone-neutral-text: #5b646e;
+
+  --chart-line: #388362;
+  --chart-grid: #eceef1;
+  --chart-axis: #c6ccd3;
+  --chart-goal: #d8973c;
+
+  --shadow-card: 0 1px 2px rgba(16, 24, 32, 0.04), 0 4px 16px rgba(16, 24, 32, 0.06);
+  --shadow-pop: 0 4px 12px rgba(16, 24, 32, 0.08), 0 12px 32px rgba(16, 24, 32, 0.12);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.dark {
+  --background: #14161a;
+  --card: #1d2025;
+  --card-translucent: rgba(29, 32, 37, 0.82);
+  --popover: #22262c;
+  --foreground: #f4f6f8;
+  --body: #d5dae0;
+  --muted-foreground: #9aa4af;
+  --faint-foreground: #646d78;
+  --border: rgba(255, 255, 255, 0.09);
+  --input-border: rgba(255, 255, 255, 0.14);
+  --input: rgba(255, 255, 255, 0.05);
+  --track: rgba(255, 255, 255, 0.09);
+  --ring: #5fbf95;
+
+  --primary: #5fbf95;
+  --primary-strong: #7accab;
+  --primary-soft: rgba(95, 191, 149, 0.14);
+  --primary-foreground: #0d2b1f;
+  --accent-gradient-from: #58ab87;
+  --accent-gradient-to: #3d8467;
+
+  --destructive: #e0635f;
+  --destructive-foreground: #ffffff;
+
+  --tone-good: #5fbf95;
+  --tone-good-bg: rgba(95, 191, 149, 0.16);
+  --tone-good-text: #8fd6b7;
+  --tone-ok: #6aa5d8;
+  --tone-ok-bg: rgba(106, 165, 216, 0.16);
+  --tone-ok-text: #9cc4e8;
+  --tone-warn: #e0aa4e;
+  --tone-warn-bg: rgba(224, 170, 78, 0.15);
+  --tone-warn-text: #ecc687;
+  --tone-bad: #e0635f;
+  --tone-bad-bg: rgba(224, 99, 95, 0.16);
+  --tone-bad-text: #ee9c99;
+  --tone-neutral: #8b949e;
+  --tone-neutral-bg: rgba(139, 148, 158, 0.16);
+  --tone-neutral-text: #aeb6bf;
+
+  --chart-line: #5fbf95;
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --chart-axis: rgba(255, 255, 255, 0.18);
+  --chart-goal: #e0aa4e;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.24);
+  --shadow-pop: 0 4px 12px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+@theme inline {
+  --ease-out: var(--ease-out);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-card-translucent: var(--card-translucent);
+  --color-popover: var(--popover);
+  --color-foreground: var(--foreground);
+  --color-body: var(--body);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint-foreground: var(--faint-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-border: var(--input-border);
+  --color-track: var(--track);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-tone-good: var(--tone-good);
+  --color-tone-good-bg: var(--tone-good-bg);
+  --color-tone-good-text: var(--tone-good-text);
+  --color-tone-ok: var(--tone-ok);
+  --color-tone-ok-bg: var(--tone-ok-bg);
+  --color-tone-ok-text: var(--tone-ok-text);
+  --color-tone-warn: var(--tone-warn);
+  --color-tone-warn-bg: var(--tone-warn-bg);
+  --color-tone-warn-text: var(--tone-warn-text);
+  --color-tone-bad: var(--tone-bad);
+  --color-tone-bad-bg: var(--tone-bad-bg);
+  --color-tone-bad-text: var(--tone-bad-text);
+  --color-tone-neutral: var(--tone-neutral);
+  --color-tone-neutral-bg: var(--tone-neutral-bg);
+  --color-tone-neutral-text: var(--tone-neutral-text);
+  --color-chart-line: var(--chart-line);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+  --font-display:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* Standalone iOS shows the system (black) backdrop wherever the page ends;
+   painting html keeps any viewport-rounding gap in the app's own color. */
+html {
+  background: var(--background);
+}
+
+/* Fixed app shell: the document has no scroll geometry, so iOS can never
+   rubber-band the page or float the bottom tab bar off the bottom — all
+   scrolling happens inside <main>. Sizing comes from the fixed body (which
+   always tracks the layout viewport), not from dvh/innerHeight, so there is
+   no measured height to go stale. */
+body {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  margin: 0;
+  background: var(--background);
+  color: var(--body);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  /* The viewport meta tag (user-scalable=no) already blocks pinch/double-tap
+     zoom, but touch-action is the CSS-level backstop: with no scroll
+     geometry on this fixed shell, a browser that let a zoom gesture through
+     anyway would have no rubber-band to reset from, leaving the layout
+     permanently cropped. */
+  touch-action: pan-x pan-y;
+}
+
+.h-app {
+  height: 100%;
+}
+
+/* iOS standalone: content under the notch, app manages its own safe areas. */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Recharts chrome alignment with the token system */
+.recharts-cartesian-axis-tick text {
+  fill: var(--faint-foreground);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+.recharts-cartesian-grid line {
+  stroke: var(--chart-grid);
+}

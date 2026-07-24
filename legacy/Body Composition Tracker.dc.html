@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef1f4" id="themeColorMeta">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Composición">
+<link rel="icon" href="./icon.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#eef1f4;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;scrollbar-width:none;-ms-overflow-style:none}
+  html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
+  /* mobile-first: the app fills the real device viewport edge-to-edge, like any installed webapp */
+  .phone{width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  .notch{height:env(safe-area-inset-top,0px);flex:none}
+  .notch-deco{display:none}
+  .content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
+  .content::-webkit-scrollbar{display:none;width:0;height:0}
+  .hidescroll{scrollbar-width:none;-ms-overflow-style:none}
+  .hidescroll::-webkit-scrollbar{display:none;width:0;height:0}
+  .gaugeTrack{position:relative;height:10px;border-radius:999px;overflow:visible}
+  .gaugeFill{position:absolute;top:0;left:0;bottom:0;border-radius:999px}
+  .gaugeTick{position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:1px;opacity:.55}
+  .row{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0}
+  input[type=number], input[type=date], input[type=text], input[type=password], select{font:600 14px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;border-radius:10px;padding:9px 10px;width:100%;box-sizing:border-box;outline:none}
+  select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;padding-right:32px}
+  .tabbar{flex:none;padding-bottom:env(safe-area-inset-bottom,0px);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+  .main{flex:1;min-height:0;display:flex;flex-direction:column}
+  /* tablets: keep the mobile layout but stop it stretching absurdly wide */
+  @media (min-width:560px) and (max-width:899px){
+    .main{max-width:560px;width:100%;margin:0 auto}
+  }
+  /* desktop: sidebar navigation + multi-column content */
+  @media (min-width:900px){
+    .phone{flex-direction:row}
+    .notch{display:none}
+    .main{min-width:0}
+    .tabbar{order:-1;flex-direction:column;justify-content:flex-start;gap:6px;width:220px;padding:22px 14px;border-top:none!important;border-right:1px solid rgba(128,128,128,.25)}
+    .tabbar button{flex:none!important;flex-direction:row!important;justify-content:flex-start!important;gap:12px!important;padding:12px 16px!important;border-radius:12px!important}
+    .tabbar button span{font-size:14px!important}
+    .header{padding:20px 36px 8px!important}
+    .titlebar{padding:0 36px 10px!important}
+    .dash-pane{display:grid;grid-template-columns:minmax(280px,5fr) 6fr;gap:0 40px;align-items:center;max-width:1040px;margin:0 auto;padding:24px 36px 44px;width:100%;box-sizing:border-box}
+    .dash-pane .hero{grid-column:1;grid-row:1;padding:0!important}
+    .dash-pane .segbars{grid-column:2;grid-row:1;padding:0!important}
+    .dash-pane .somacard{grid-column:1;grid-row:2;margin:28px 0 0!important;align-self:start}
+    .dash-pane .cards-grid{grid-column:2;grid-row:2;padding:28px 0 0!important;align-self:start}
+    .history-pane{display:grid!important;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start;max-width:1100px;margin:0 auto;padding:16px 36px 44px!important;width:100%;box-sizing:border-box}
+    .history-pane .history-chips{grid-column:1/-1}
+    .detail-pane{column-count:2;column-gap:20px;max-width:1100px;margin:0 auto;padding:16px 36px 44px!important;width:100%;box-sizing:border-box}
+    .detail-pane > *{break-inside:avoid}
+    .admin-pane{max-width:760px;margin:0 auto;padding:16px 36px 48px!important;width:100%;box-sizing:border-box}
+  }
+</style>
+</helmet>
+
+<div class="phone" style="background:{{ theme.bg }}">
+  <div class="notch" style="background:{{ theme.bg }}"><div class="notch-deco" style="width:90px;height:18px;border-radius:10px;background:{{ theme.notchPill }}"></div></div>
+
+  <div class="main">
+
+  <!-- ===================== LOGIN SCREEN ===================== -->
+  <sc-if value="{{ showLogin }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:16px 20px 0;display:flex;justify-content:flex-end;gap:6px;flex:none">
+      <button onClick="{{ toggleTheme }}" style="background:{{ theme.pillBg }};border:none;color:{{ theme.pillText }};border-radius:20px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0">
+        <sc-if value="{{ isDark }}" hint-placeholder-val="{{ true }}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="currentColor"/></svg>
+        </sc-if>
+        <sc-if value="{{ isLight }}" hint-placeholder-val="{{ false }}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"/><line x1="18.4" y1="18.4" x2="19.8" y2="19.8"/><line x1="4.2" y1="19.8" x2="5.6" y2="18.4"/><line x1="18.4" y1="5.6" x2="19.8" y2="4.2"/></g></svg>
+        </sc-if>
+      </button>
+      <button onClick="{{ toggleLang }}" style="background:{{ theme.pillBg }};border:none;color:{{ theme.pillText }};border-radius:15px;padding:7px 12px;font:600 13px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer">{{ langLabel }}</button>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px">
+      <div style="width:100%;max-width:320px;background:{{ theme.cardBg }};border:1px solid {{ theme.border }};border-radius:20px;padding:28px 24px;box-shadow:{{ theme.cardShadow }}">
+        <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:22px">
+          <div style="width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#7fc4a4,#4f9c7c);display:flex;align-items:center;justify-content:center;margin-bottom:12px">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#fff" stroke-width="2"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div style="font:800 19px -apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;color:{{ theme.textStrong }};text-align:center">{{ t.appTitle }}</div>
+          <div style="font:500 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }};margin-top:3px;text-align:center">{{ t.loginSubtitle }}</div>
+        </div>
+        <label style="font:600 10.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:{{ theme.subtext2 }}">{{ t.username }}</label>
+        <input type="text" autocapitalize="none" autocorrect="off" spellcheck="false" value="{{ loginForm.username }}" onChange="{{ onLoginUsernameChange }}"
+               style="margin-top:6px;margin-bottom:14px;background:{{ theme.bg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}"/>
+        <label style="font:600 10.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:{{ theme.subtext2 }}">{{ t.password }}</label>
+        <input type="password" value="{{ loginForm.password }}" onChange="{{ onLoginPasswordChange }}"
+               style="margin-top:6px;background:{{ theme.bg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}"/>
+        <sc-if value="{{ loginForm.error }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:10px;font:600 12px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:#d9534f">{{ loginForm.error }}</div>
+        </sc-if>
+        <button onClick="{{ submitLogin }}" disabled="{{ loginForm.loading }}" style="width:100%;margin-top:16px;border:none;border-radius:14px;padding:13px;font:600 15px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:linear-gradient(135deg,#7fc4a4,#4f9c7c);color:#ffffff;opacity:{{ loginForm.buttonOpacity }}">{{ loginForm.buttonLabel }}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ===================== MAIN APP ===================== -->
+  <sc-if value="{{ showApp }}" hint-placeholder-val="{{ false }}">
+  <!-- header -->
+  <div class="header" style="padding:16px 20px 8px;display:flex;align-items:center;justify-content:space-between;flex:none">
+    <sc-if value="{{ hasMultipleSubjects }}" hint-placeholder-val="{{ false }}">
+      <div style="position:relative">
+        <button onClick="{{ toggleSubjectPicker }}" style="display:flex;align-items:center;gap:6px;border:none;border-radius:9px;padding:7px 12px;font:600 13px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:{{ theme.pillBg }};color:{{ theme.pillText }}">
+          <span>{{ currentSubjectShortName }}</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <sc-if value="{{ subjectPickerOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;top:calc(100% + 6px);left:0;z-index:20;width:230px;background:{{ theme.cardBg }};border:1px solid {{ theme.border }};border-radius:14px;box-shadow:{{ theme.cardShadow }};padding:8px">
+            <div style="position:relative;margin-bottom:6px">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style="position:absolute;left:9px;top:50%;transform:translateY(-50%);pointer-events:none">
+                <circle cx="11" cy="11" r="7" stroke="{{ theme.subtext2 }}" stroke-width="2"/><line x1="16.5" y1="16.5" x2="21" y2="21" stroke="{{ theme.subtext2 }}" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <input type="text" autocapitalize="none" autocorrect="off" spellcheck="false" value="{{ subjectPickerQuery }}" onChange="{{ onSubjectPickerQueryChange }}" placeholder="{{ t.searchPerson }}"
+                     style="padding-left:30px;background:{{ theme.bg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}"/>
+            </div>
+            <div style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:2px" class="hidescroll">
+              <sc-for list="{{ subjectPickerOptions }}" as="spo" hint-placeholder-count="2">
+                <button onClick="{{ spo.onSelect }}" style="text-align:left;border:none;border-radius:9px;padding:9px 10px;font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:{{ spo.bg }};color:{{ spo.color }}">{{ spo.name }}</button>
+              </sc-for>
+              <sc-if value="{{ subjectPickerEmpty }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:10px;text-align:center;font:500 12px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ t.noMatch }}</div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{ hasSingleSubject }}" hint-placeholder-val="{{ false }}">
+      <div style="font:600 13px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ authUser.username }}</div>
+    </sc-if>
+    <div style="display:flex;gap:6px">
+      <button onClick="{{ toggleTheme }}" style="background:{{ theme.pillBg }};border:none;color:{{ theme.pillText }};border-radius:20px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0">
+        <sc-if value="{{ isDark }}" hint-placeholder-val="{{ true }}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="currentColor"/></svg>
+        </sc-if>
+        <sc-if value="{{ isLight }}" hint-placeholder-val="{{ false }}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"/><line x1="18.4" y1="18.4" x2="19.8" y2="19.8"/><line x1="4.2" y1="19.8" x2="5.6" y2="18.4"/><line x1="18.4" y1="5.6" x2="19.8" y2="4.2"/></g></svg>
+        </sc-if>
+      </button>
+      <button onClick="{{ toggleLang }}" style="background:{{ theme.pillBg }};border:none;color:{{ theme.pillText }};border-radius:15px;padding:7px 12px;font:600 13px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer">{{ langLabel }}</button>
+      <button onClick="{{ logout }}" style="background:{{ theme.pillBg }};border:none;color:{{ theme.pillText }};border-radius:15px;padding:7px 12px;font:600 12px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer">{{ t.logout }}</button>
+    </div>
+  </div>
+
+  <div class="titlebar" style="padding:0 20px 10px;flex:none">
+    <div style="font:590 13px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.accent }}">&nbsp;</div>
+    <div style="font:700 28px/1.15 -apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;letter-spacing:-.01em;color:{{ theme.textStrong }};margin-top:1px">{{ subjectName }}</div>
+  </div>
+
+  <div class="content">
+
+    <!-- ===================== DASHBOARD TAB ===================== -->
+    <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ true }}">
+      <div class="dash-pane">
+      <div class="hero" style="display:flex;flex-direction:column;align-items:center;padding:10px 0 6px">
+        <div style="position:relative;width:200px;height:200px">
+          <svg width="200" height="200" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="86" fill="none" stroke="{{ theme.border }}" stroke-width="15"/>
+            <circle cx="100" cy="100" r="86" fill="none" stroke="url(#heroGrad)" stroke-width="15" stroke-linecap="round"
+                    stroke-dasharray="{{ heroCircumference }}" stroke-dashoffset="{{ heroDashOffset }}" transform="rotate(-90 100 100)"/>
+            <defs>
+              <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#7fc4a4"/>
+                <stop offset="55%" stop-color="#4f9c7c"/>
+                <stop offset="100%" stop-color="{{ heroBandColor }}"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+            <div style="font:800 42px -apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;color:{{ theme.textStrong }};line-height:1">{{ heroValueText }}</div>
+            <div style="font:600 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:{{ theme.subtext }};margin-top:4px">{{ t.grasaPct }}</div>
+            <div style="margin-top:8px;padding:4px 14px;border-radius:999px;font:700 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;background:{{ heroBandBg }};color:#ffffff">{{ heroBandLabel }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="segbars" style="padding:10px 20px 0;display:flex;flex-direction:column;gap:16px">
+        <sc-for list="{{ segBars }}" as="bar" hint-placeholder-count="3">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+              <span style="font:600 12px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.text }}">{{ bar.label }}</span>
+              <span style="display:flex;align-items:baseline;gap:6px">
+                <span style="font:700 15px -apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;color:{{ theme.textStrong }}">{{ bar.valueText }}</span>
+                <span style="font:700 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ bar.deltaColor }}">{{ bar.deltaText }}</span>
+              </span>
+            </div>
+            <div class="gaugeTrack" style="background:{{ theme.track }}">
+              <div class="gaugeFill" style="width:{{ bar.fillPct }}%;background:{{ bar.fillColor }}"></div>
+              <sc-for list="{{ bar.ticks }}" as="tk" hint-placeholder-count="2">
+                <div class="gaugeTick" style="left:{{ tk.left }}%;background:{{ theme.subtext2 }}"></div>
+              </sc-for>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:6px">
+              <span style="font:700 10.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;padding:3px 10px;border-radius:999px;background:{{ bar.bandBg }};color:#ffffff">{{ bar.bandLabel }}</span>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <!-- somatotype widget -->
+      <sc-if value="{{ hasSoma }}" hint-placeholder-val="{{ false }}">
+        <div class="somacard" style="margin:8px 20px 18px;background:{{ theme.cardBg }};border:1px solid {{ theme.border }};border-radius:16px;padding:16px;box-shadow:{{ theme.cardShadow }}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+            <span style="font:700 13px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.text }}">{{ t.somatoTitle }}</span>
+            <span style="font:600 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ soma.dateLabel }}</span>
+          </div>
+          <div style="position:relative">
+            <svg width="100%" height="168" viewBox="0 0 260 168" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <linearGradient id="somaFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#7fc4a4" stop-opacity=".18"/>
+                  <stop offset="100%" stop-color="#4f9c7c" stop-opacity=".03"/>
+                </linearGradient>
+              </defs>
+              <path d="M130 10 C158 10 218 112 234 152 L26 152 C42 112 102 10 130 10 Z" fill="url(#somaFill)" stroke="{{ theme.border }}" stroke-width="1.5"/>
+              <line x1="130" y1="10" x2="130" y2="152" stroke="{{ theme.border }}" stroke-width="1" stroke-dasharray="3 4"/>
+              <line x1="26" y1="86" x2="234" y2="86" stroke="{{ theme.border }}" stroke-width="1" stroke-dasharray="3 4"/>
+              <circle cx="{{ soma.px }}" cy="{{ soma.py }}" r="7" fill="#4f9c7c" stroke="{{ theme.cardBg }}" stroke-width="2.5"/>
+            </svg>
+            <div style="position:absolute;top:-2px;left:0;right:0;text-align:center;font:600 9.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }};letter-spacing:.06em;text-transform:uppercase">{{ t.mesoLabel }}</div>
+            <div style="position:absolute;bottom:0;left:6px;font:600 9.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }};letter-spacing:.06em;text-transform:uppercase">{{ t.endoLabel }}</div>
+            <div style="position:absolute;bottom:0;right:6px;font:600 9.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }};letter-spacing:.06em;text-transform:uppercase">{{ t.ectoLabel }}</div>
+          </div>
+          <div style="display:flex;justify-content:center;gap:16px;margin-top:8px">
+            <span style="font:600 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ t.endoLabel }} <b style="color:{{ theme.textStrong }}">{{ soma.endoText }}</b></span>
+            <span style="font:600 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ t.mesoLabel }} <b style="color:{{ theme.textStrong }}">{{ soma.mesoText }}</b></span>
+            <span style="font:600 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ t.ectoLabel }} <b style="color:{{ theme.textStrong }}">{{ soma.ectoText }}</b></span>
+          </div>
+        </div>
+      </sc-if>
+
+      <div class="cards-grid" style="padding:0 20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <sc-for list="{{ cardsA }}" as="card" hint-placeholder-count="3">
+          <div style="background:{{ theme.cardBg }};border:1px solid {{ theme.border }};border-radius:16px;padding:14px;box-shadow:{{ theme.cardShadow }}">
+            <div style="font:600 10.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:{{ theme.subtext2 }}">{{ card.label }}</div>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-top:6px">
+              <span style="font:800 22px -apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;color:{{ theme.textStrong }}">{{ card.valueText }}</span>
+              <span style="font:600 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ card.unit }}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+              <sc-if value="{{ card.hasBadge }}" hint-placeholder-val="{{ false }}">
+                <span style="font:700 10.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;padding:3px 10px;border-radius:999px;background:{{ card.badgeBg }};color:#ffffff">{{ card.badgeLabel }}</span>
+              </sc-if>
+              <span style="font:700 12px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ card.deltaColor }}">{{ card.deltaText }}</span>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      </div>
+    </sc-if>
+
+    <!-- ===================== DETAIL TAB ===================== -->
+    <sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+      <div class="detail-pane" style="padding:6px 20px 24px">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+          <button onClick="{{ toggleAllDetail }}" style="border:none;border-radius:16px;padding:7px 14px;font:600 12px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:{{ theme.pillBg }};color:{{ theme.pillText }}">{{ detailToggleAllLabel }}</button>
+        </div>
+        <sc-for list="{{ detailCategories }}" as="dc" hint-placeholder-count="5">
+          <div style="margin-bottom:18px">
+            <div style="font:700 13px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }};text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">{{ dc.title }}</div>
+            <div style="background:{{ theme.cardBg }};border:1px solid {{ theme.border }};border-radius:16px;padding:4px 16px;box-shadow:{{ theme.cardShadow }}">
+              <sc-for list="{{ dc.rows }}" as="row" hint-placeholder-count="4">
+                <div style="border-bottom:1px solid {{ theme.border }}">
+                  <div class="row" onClick="{{ row.onToggle }}" style="cursor:pointer">
+                    <span style="font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.text }};white-space:nowrap;display:flex;align-items:center;gap:6px">
+                      <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid {{ theme.subtext2 }};color:{{ theme.subtext2 }};font:600 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif">{{ row.chevron }}</span>
+                      {{ row.label }}
+                    </span>
+                    <div style="display:flex;align-items:baseline;gap:10px">
+                      <sc-if value="{{ row.hasBand }}" hint-placeholder-val="{{ false }}">
+                        <span style="font:700 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;padding:3px 9px;border-radius:999px;background:{{ row.badgeBg }};color:#ffffff">{{ row.badgeLabel }}</span>
+                      </sc-if>
+                      <span style="font:700 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ row.deltaColor }}">{{ row.deltaText }}</span>
+                      <span style="font:600 15px -apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;color:{{ theme.textStrong }};min-width:52px;text-align:right">{{ row.valueText }}</span>
+                    </div>
+                  </div>
+                  <sc-if value="{{ row.expanded }}" hint-placeholder-val="{{ false }}">
+                    <div style="padding:0 0 14px 22px">
+                      <p style="margin:0 0 10px;font:400 11.5px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ row.description }}</p>
+                      <sc-if value="{{ row.hasBandTable }}" hint-placeholder-val="{{ false }}">
+                        <div style="display:flex;flex-direction:column;gap:6px">
+                          <sc-for list="{{ row.bandRows }}" as="br" hint-placeholder-count="4">
+                            <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:{{ br.rowBg }}">
+                              <span style="width:8px;height:8px;border-radius:50%;background:{{ br.dotColor }};flex:none"></span>
+                              <span style="font:600 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.text }};flex:1">{{ br.label }}</span>
+                              <span style="font:600 10.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ br.text }}</span>
+                            </div>
+                          </sc-for>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-for>
+              <sc-if value="{{ dc.footerNote }}" hint-placeholder-val="{{ false }}">
+                <p style="margin:10px 0 12px;font:400 11.5px/1.55 -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ dc.footerNote }}</p>
+              </sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <!-- ===================== HISTORY TAB ===================== -->
+    <sc-if value="{{ isHistory }}" hint-placeholder-val="{{ false }}">
+      <div class="history-pane" style="padding:6px 20px 24px">
+        <div class="hidescroll history-chips" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:4px">
+          <sc-for list="{{ historyChips }}" as="chip" hint-placeholder-count="5">
+            <button onClick="{{ chip.onSelect }}" style="border:none;border-radius:16px;padding:7px 14px;font:600 12px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;white-space:nowrap;background:{{ chip.bg }};color:{{ chip.color }}">{{ chip.label }}</button>
+          </sc-for>
+        </div>
+
+        <sc-for list="{{ historyCharts }}" as="hc" hint-placeholder-count="3">
+          <div style="background:{{ theme.cardBg }};border:1px solid {{ theme.border }};border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:{{ theme.cardShadow }}">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
+              <span style="font:600 12px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ hc.label }}</span>
+              <span style="font:700 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ hc.deltaColor }}">{{ hc.deltaText }}</span>
+            </div>
+            <div style="position:relative">
+              <svg width="100%" height="90" viewBox="0 0 320 90" preserveAspectRatio="none">
+                <polyline points="{{ hc.linePoints }}" fill="none" stroke="{{ hc.color }}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <sc-for list="{{ hc.dots }}" as="dot" hint-placeholder-count="3">
+                  <circle cx="{{ dot.x }}" cy="{{ dot.y }}" r="{{ dot.r }}" fill="{{ hc.color }}" stroke="{{ theme.cardBg }}" stroke-width="2"
+                          onMouseEnter="{{ dot.onEnter }}" onMouseLeave="{{ dot.onLeave }}" onClick="{{ dot.onTap }}" style="cursor:pointer"/>
+                </sc-for>
+              </svg>
+              <sc-for list="{{ hc.dots }}" as="dot" hint-placeholder-count="3">
+                <sc-if value="{{ dot.labelText }}" hint-placeholder-val="{{ false }}">
+                  <div style="position:absolute;left:{{ dot.leftPct }}%;top:{{ dot.topPct }}%;transform:{{ dot.labelTransform }};font:700 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.text }};white-space:nowrap;pointer-events:none">{{ dot.labelText }}</div>
+                </sc-if>
+                <sc-if value="{{ dot.showBubble }}" hint-placeholder-val="{{ false }}">
+                  <div style="position:absolute;left:{{ dot.leftPct }}%;top:{{ dot.topPct }}%;transform:{{ dot.labelTransform }};background:{{ theme.text }};color:{{ theme.cardBg }};font:700 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;white-space:nowrap;padding:3px 7px;border-radius:8px;pointer-events:none;z-index:2">{{ dot.bubbleText }}</div>
+                </sc-if>
+              </sc-for>
+            </div>
+            <div style="position:relative;height:13px;margin-top:4px">
+              <sc-for list="{{ hc.dots }}" as="dot" hint-placeholder-count="3">
+                <sc-if value="{{ dot.dateText }}" hint-placeholder-val="{{ false }}">
+                  <span style="position:absolute;left:{{ dot.leftPct }}%;transform:{{ dot.dateTransform }};font:500 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }};white-space:nowrap">{{ dot.dateText }}</span>
+                </sc-if>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <!-- ===================== ADMIN TAB ===================== -->
+    <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+      <div class="admin-pane" style="padding:6px 20px 28px">
+        <div style="margin-bottom:10px">
+          <label style="font:600 10.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:{{ theme.subtext2 }}">{{ t.entryPicker }}</label>
+          <select value="{{ entrySelectValue }}" onChange="{{ onEntrySelectChange }}" style="margin-top:6px;background:{{ theme.cardBg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}">
+            <option value="">{{ t.newEntryLabel }}</option>
+            <sc-for list="{{ entryOptions }}" as="eo" hint-placeholder-count="4">
+              <option value="{{ eo.value }}">{{ eo.label }}</option>
+            </sc-for>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div style="font:600 12px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ entryModeLabel }}</div>
+          <button onClick="{{ toggleAllAdmin }}" style="border:none;border-radius:16px;padding:7px 14px;font:600 12px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;white-space:nowrap;background:{{ theme.pillBg }};color:{{ theme.pillText }}">{{ adminToggleAllLabel }}</button>
+        </div>
+
+        <div style="margin-bottom:14px">
+          <label style="font:600 10.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:{{ theme.subtext2 }}">{{ t.sessionDate }}</label>
+          <input type="date" value="{{ draftDate }}" onChange="{{ onDateChange }}" style="margin-top:6px;background:{{ theme.cardBg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}"/>
+        </div>
+
+        <sc-for list="{{ adminSections }}" as="sec" hint-placeholder-count="6">
+          <div style="margin-bottom:12px;background:{{ theme.cardBg }};border:1px solid {{ theme.border }};border-radius:16px;overflow:hidden;box-shadow:{{ theme.cardShadow }}">
+            <button onClick="{{ sec.onToggle }}" style="width:100%;border:none;background:transparent;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer">
+              <span style="font:700 13px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.text }}">{{ sec.title }}</span>
+              <span style="font:700 14px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ sec.chevron }}</span>
+            </button>
+            <sc-if value="{{ sec.open }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:0 16px 16px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <sc-for list="{{ sec.fields }}" as="f" hint-placeholder-count="4">
+                  <div>
+                    <label style="font:600 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }}">{{ f.label }} <span style="opacity:.7">({{ f.unit }})</span></label>
+                    <input type="number" step="0.01" value="{{ f.value }}" onChange="{{ f.onChange }}" placeholder="{{ f.placeholder }}"
+                           style="margin-top:5px;background:{{ theme.bg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}"/>
+                  </div>
+                </sc-for>
+              </div>
+              <sc-if value="{{ sec.hasPreview }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:0 16px 16px;padding:10px 12px;background:{{ theme.bg }};border-radius:10px;display:flex;flex-wrap:wrap;gap:10px">
+                  <sc-for list="{{ sec.previews }}" as="pv" hint-placeholder-count="2">
+                    <span style="font:600 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ pv.label }}: <b style="color:{{ theme.text }}">{{ pv.value }}</b></span>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </sc-if>
+          </div>
+        </sc-for>
+
+        <button onClick="{{ saveSession }}" disabled="{{ saving }}" style="width:100%;margin-top:8px;border:none;border-radius:14px;padding:14px;font:600 17px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:linear-gradient(135deg,#7fc4a4,#4f9c7c);color:#ffffff;opacity:{{ saveBtnOpacity }}">{{ saveBtnLabel }}</button>
+
+        <sc-if value="{{ showSaved }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:10px;text-align:center;font:600 13px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:#34c759">{{ t.savedMsg }}</div>
+        </sc-if>
+        <sc-if value="{{ saveError }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:10px;text-align:center;font:600 12px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:#ff3b30">{{ saveError }}</div>
+        </sc-if>
+
+        <sc-if value="{{ showDeleteEntryButton }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ toggleDeleteEntryConfirm }}" style="width:100%;margin-top:12px;border:1px solid #d9534f;border-radius:14px;padding:12px;font:600 14px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:transparent;color:#d9534f">{{ t.deleteEntryBtn }}</button>
+        </sc-if>
+        <sc-if value="{{ showDeleteEntryConfirm }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:12px;background:{{ theme.cardBg }};border:1px solid {{ theme.border }};border-radius:16px;padding:14px 16px;box-shadow:{{ theme.cardShadow }}">
+            <div style="font:700 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.textStrong }};margin-bottom:4px">{{ t.confirmDeleteEntryTitle }}</div>
+            <p style="margin:0 0 10px;font:400 11.5px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ t.confirmDeleteEntryBody }}</p>
+            <sc-if value="{{ deleteEntryError }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-bottom:8px;font:600 11.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:#d9534f">{{ deleteEntryError }}</div>
+            </sc-if>
+            <div style="display:flex;gap:8px">
+              <button onClick="{{ toggleDeleteEntryConfirm }}" style="border:none;border-radius:10px;padding:9px 16px;font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:{{ theme.pillBg }};color:{{ theme.pillText }}">{{ t.cancel }}</button>
+              <button onClick="{{ confirmDeleteEntry }}" disabled="{{ deletingEntry }}" style="border:none;border-radius:10px;padding:9px 16px;font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:#d9534f;color:#ffffff;opacity:{{ deleteEntryOpacity }}">{{ deleteEntryBtnLabel }}</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- ===================== USERS TAB (site-admin only) ===================== -->
+    <sc-if value="{{ isUsers }}" hint-placeholder-val="{{ false }}">
+      <div class="admin-pane" style="padding:6px 20px 28px">
+
+        <!-- ===== existing users ===== -->
+        <div style="font:700 13px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }};text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">{{ t.existingUsers }}</div>
+        <div style="background:{{ theme.cardBg }};border:1px solid {{ theme.border }};border-radius:16px;padding:4px 16px;box-shadow:{{ theme.cardShadow }};margin-bottom:18px">
+          <sc-for list="{{ usersList }}" as="u" hint-placeholder-count="2">
+            <div style="border-bottom:1px solid {{ theme.border }}">
+              <div class="row">
+                <span style="font:600 13px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.text }};display:flex;align-items:center;gap:8px">
+                  {{ u.username }}
+                  <span style="font:700 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;padding:2px 8px;border-radius:999px;background:{{ u.roleBg }};color:#ffffff">{{ u.roleLabel }}</span>
+                </span>
+                <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+                  <span style="font:500 11.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ u.subjectLabel }}</span>
+                  <button onClick="{{ u.onToggleEdit }}" style="border:none;background:{{ theme.pillBg }};color:{{ theme.pillText }};border-radius:10px;padding:5px 10px;font:600 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer">{{ t.edit }}</button>
+                  <button onClick="{{ u.onToggleReset }}" style="border:none;background:{{ theme.pillBg }};color:{{ theme.pillText }};border-radius:10px;padding:5px 10px;font:600 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer">{{ t.resetPassword }}</button>
+                  <button onClick="{{ u.onToggleDeleteConfirm }}" style="border:none;background:rgba(217,83,79,.12);color:#d9534f;border-radius:10px;padding:5px 10px;font:600 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer">{{ t.delete }}</button>
+                </span>
+              </div>
+
+              <sc-if value="{{ u.resetOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:0 0 14px">
+                  <label style="font:600 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }}">{{ t.newPassword }}</label>
+                  <input type="password" placeholder="{{ t.passwordHint }}" value="{{ u.resetDraft }}" onChange="{{ u.onResetDraftChange }}" style="margin-top:5px;margin-bottom:8px;background:{{ theme.bg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}"/>
+                  <sc-if value="{{ u.resetError }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin-bottom:8px;font:600 11.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:#d9534f">{{ u.resetError }}</div>
+                  </sc-if>
+                  <button onClick="{{ u.onSaveReset }}" disabled="{{ u.resetSaving }}" style="border:none;border-radius:10px;padding:9px 16px;font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:linear-gradient(135deg,#7fc4a4,#4f9c7c);color:#ffffff;opacity:{{ u.resetSaveOpacity }}">{{ u.resetSaveLabel }}</button>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ u.editOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:0 0 14px">
+                  <label style="font:600 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }}">{{ t.username }}</label>
+                  <input type="text" autocapitalize="none" autocorrect="off" spellcheck="false" value="{{ u.editUsername }}" onChange="{{ u.onEditUsernameChange }}"
+                         style="margin-top:5px;margin-bottom:10px;background:{{ theme.bg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}"/>
+                  <label style="font:600 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }}">{{ t.role }}</label>
+                  <div style="display:flex;gap:8px;margin-top:5px;margin-bottom:10px">
+                    <sc-for list="{{ u.editRoleOptions }}" as="ero" hint-placeholder-count="2">
+                      <button onClick="{{ ero.onSelect }}" style="flex:1;border:none;border-radius:10px;padding:9px;font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:{{ ero.bg }};color:{{ ero.color }}">{{ ero.label }}</button>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ u.editShowSubjectPicker }}" hint-placeholder-val="{{ false }}">
+                    <label style="font:600 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }}">{{ t.linkedSubject }}</label>
+                    <select value="{{ u.editSubjectId }}" onChange="{{ u.onEditSubjectChange }}" style="margin-top:5px;margin-bottom:8px;background:{{ theme.bg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}">
+                      <option value="">{{ t.pickSubjectPlaceholder }}</option>
+                      <sc-for list="{{ subjectSelectOptions }}" as="eso" hint-placeholder-count="2">
+                        <option value="{{ eso.value }}">{{ eso.label }}</option>
+                      </sc-for>
+                    </select>
+                  </sc-if>
+                  <sc-if value="{{ u.editError }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin-bottom:8px;font:600 11.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:#d9534f">{{ u.editError }}</div>
+                  </sc-if>
+                  <button onClick="{{ u.onSaveEdit }}" disabled="{{ u.editSaving }}" style="border:none;border-radius:10px;padding:9px 16px;font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:linear-gradient(135deg,#7fc4a4,#4f9c7c);color:#ffffff;opacity:{{ u.editSaveOpacity }}">{{ u.editSaveLabel }}</button>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ u.deleteConfirmOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:0 0 14px">
+                  <div style="font:700 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.textStrong }};margin-bottom:4px">{{ t.confirmDeleteUserTitle }}</div>
+                  <p style="margin:0 0 10px;font:400 11.5px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ t.confirmDeleteUserBody }}</p>
+                  <sc-if value="{{ u.deleteError }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin-bottom:8px;font:600 11.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:#d9534f">{{ u.deleteError }}</div>
+                  </sc-if>
+                  <div style="display:flex;gap:8px">
+                    <button onClick="{{ u.onToggleDeleteConfirm }}" style="border:none;border-radius:10px;padding:9px 16px;font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:{{ theme.pillBg }};color:{{ theme.pillText }}">{{ t.cancel }}</button>
+                    <button onClick="{{ u.onConfirmDelete }}" disabled="{{ u.deleting }}" style="border:none;border-radius:10px;padding:9px 16px;font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:#d9534f;color:#ffffff;opacity:{{ u.deleteSaveOpacity }}">{{ u.deleteSaveLabel }}</button>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+
+        <!-- ===== people (subjects) ===== -->
+        <div style="font:700 13px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }};text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">{{ t.people }}</div>
+        <div style="background:{{ theme.cardBg }};border:1px solid {{ theme.border }};border-radius:16px;padding:4px 16px;box-shadow:{{ theme.cardShadow }};margin-bottom:18px">
+          <sc-for list="{{ subjectsAdminList }}" as="p" hint-placeholder-count="2">
+            <div style="border-bottom:1px solid {{ theme.border }}">
+              <div class="row">
+                <span style="font:600 13px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.text }}">
+                  {{ p.name }}
+                  <span style="font:500 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }}">· {{ p.metaLabel }}</span>
+                </span>
+                <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+                  <span style="font:500 11.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ p.linkedLabel }}</span>
+                  <button onClick="{{ p.onToggleEdit }}" style="border:none;background:{{ theme.pillBg }};color:{{ theme.pillText }};border-radius:10px;padding:5px 10px;font:600 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer">{{ t.edit }}</button>
+                  <button onClick="{{ p.onToggleDeleteConfirm }}" style="border:none;background:rgba(217,83,79,.12);color:#d9534f;border-radius:10px;padding:5px 10px;font:600 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer">{{ t.delete }}</button>
+                </span>
+              </div>
+
+              <sc-if value="{{ p.editOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:0 0 14px">
+                  <label style="font:600 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }}">{{ t.personName }}</label>
+                  <input type="text" value="{{ p.editName }}" onChange="{{ p.onEditNameChange }}"
+                         style="margin-top:5px;margin-bottom:10px;background:{{ theme.bg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}"/>
+                  <label style="font:600 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }}">{{ t.sexLabel }}</label>
+                  <div style="display:flex;gap:8px;margin-top:5px;margin-bottom:10px">
+                    <sc-for list="{{ p.editSexOptions }}" as="pex" hint-placeholder-count="2">
+                      <button onClick="{{ pex.onSelect }}" style="flex:1;border:none;border-radius:10px;padding:9px;font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:{{ pex.bg }};color:{{ pex.color }}">{{ pex.label }}</button>
+                    </sc-for>
+                  </div>
+                  <label style="font:600 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }}">{{ t.birthDate }}</label>
+                  <input type="date" value="{{ p.editBirthDate }}" onChange="{{ p.onEditBirthDateChange }}"
+                         style="margin-top:5px;margin-bottom:8px;background:{{ theme.bg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}"/>
+                  <sc-if value="{{ p.editError }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin-bottom:8px;font:600 11.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:#d9534f">{{ p.editError }}</div>
+                  </sc-if>
+                  <button onClick="{{ p.onSaveEdit }}" disabled="{{ p.editSaving }}" style="border:none;border-radius:10px;padding:9px 16px;font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:linear-gradient(135deg,#7fc4a4,#4f9c7c);color:#ffffff;opacity:{{ p.editSaveOpacity }}">{{ p.editSaveLabel }}</button>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ p.deleteConfirmOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:0 0 14px">
+                  <div style="font:700 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.textStrong }};margin-bottom:4px">{{ t.confirmDeleteSubjectTitle }}</div>
+                  <p style="margin:0 0 10px;font:400 11.5px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ t.confirmDeleteSubjectBody }}</p>
+                  <sc-if value="{{ p.deleteError }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin-bottom:8px;font:600 11.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:#d9534f">{{ p.deleteError }}</div>
+                  </sc-if>
+                  <div style="display:flex;gap:8px">
+                    <button onClick="{{ p.onToggleDeleteConfirm }}" style="border:none;border-radius:10px;padding:9px 16px;font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:{{ theme.pillBg }};color:{{ theme.pillText }}">{{ t.cancel }}</button>
+                    <button onClick="{{ p.onConfirmDelete }}" disabled="{{ p.deleting }}" style="border:none;border-radius:10px;padding:9px 16px;font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:#d9534f;color:#ffffff;opacity:{{ p.deleteSaveOpacity }}">{{ p.deleteSaveLabel }}</button>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+
+          <div style="padding:14px 0 10px">
+            <div style="font:600 11px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }};margin-bottom:8px">{{ t.addPerson }}</div>
+            <label style="font:600 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }}">{{ t.personName }}</label>
+            <input type="text" value="{{ newSubjectOnlyForm.name }}" onChange="{{ newSubjectOnlyForm.onNameChange }}"
+                   style="margin-top:5px;margin-bottom:10px;background:{{ theme.bg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}"/>
+            <label style="font:600 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }}">{{ t.sexLabel }}</label>
+            <div style="display:flex;gap:8px;margin-top:5px;margin-bottom:10px">
+              <sc-for list="{{ newSubjectOnlySexOptions }}" as="nsx" hint-placeholder-count="2">
+                <button onClick="{{ nsx.onSelect }}" style="flex:1;border:none;border-radius:10px;padding:9px;font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:{{ nsx.bg }};color:{{ nsx.color }}">{{ nsx.label }}</button>
+              </sc-for>
+            </div>
+            <label style="font:600 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }}">{{ t.birthDate }}</label>
+            <input type="date" value="{{ newSubjectOnlyForm.birthDate }}" onChange="{{ newSubjectOnlyForm.onBirthDateChange }}"
+                   style="margin-top:5px;margin-bottom:8px;background:{{ theme.bg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}"/>
+            <sc-if value="{{ newSubjectOnlyForm.error }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-bottom:8px;font:600 11.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:#d9534f">{{ newSubjectOnlyForm.error }}</div>
+            </sc-if>
+            <button onClick="{{ createSubjectOnly }}" disabled="{{ newSubjectOnlyForm.loading }}" style="border:none;border-radius:10px;padding:9px 16px;font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:linear-gradient(135deg,#7fc4a4,#4f9c7c);color:#ffffff;opacity:{{ newSubjectOnlyForm.buttonOpacity }}">{{ newSubjectOnlyForm.buttonLabel }}</button>
+          </div>
+        </div>
+
+        <!-- ===== create user ===== -->
+        <div style="font:700 13px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }};text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">{{ t.createUser }}</div>
+        <div style="background:{{ theme.cardBg }};border:1px solid {{ theme.border }};border-radius:16px;padding:16px;box-shadow:{{ theme.cardShadow }}">
+          <label style="font:600 10.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:{{ theme.subtext2 }}">{{ t.username }}</label>
+          <input type="text" autocapitalize="none" autocorrect="off" spellcheck="false" value="{{ newUserForm.username }}" onChange="{{ onNewUserUsernameChange }}"
+                 style="margin-top:6px;margin-bottom:12px;background:{{ theme.bg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}"/>
+          <label style="font:600 10.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:{{ theme.subtext2 }}">{{ t.password }}</label>
+          <input type="password" placeholder="{{ t.passwordHint }}" value="{{ newUserForm.password }}" onChange="{{ onNewUserPasswordChange }}"
+                 style="margin-top:6px;margin-bottom:12px;background:{{ theme.bg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}"/>
+
+          <label style="font:600 10.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:{{ theme.subtext2 }}">{{ t.role }}</label>
+          <div style="display:flex;gap:8px;margin-top:6px;margin-bottom:12px">
+            <sc-for list="{{ roleOptions }}" as="ro" hint-placeholder-count="2">
+              <button onClick="{{ ro.onSelect }}" style="flex:1;border:none;border-radius:10px;padding:9px;font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:{{ ro.bg }};color:{{ ro.color }}">{{ ro.label }}</button>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ showSubjectPicker }}" hint-placeholder-val="{{ false }}">
+            <label style="font:600 10.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:{{ theme.subtext2 }}">{{ t.linkedSubject }}</label>
+            <div style="display:flex;gap:8px;margin-top:6px;margin-bottom:10px">
+              <sc-for list="{{ subjectModeOptions }}" as="sm" hint-placeholder-count="2">
+                <button onClick="{{ sm.onSelect }}" style="flex:1;border:none;border-radius:10px;padding:9px;font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:{{ sm.bg }};color:{{ sm.color }}">{{ sm.label }}</button>
+              </sc-for>
+            </div>
+
+            <sc-if value="{{ showExistingSubjectPicker }}" hint-placeholder-val="{{ false }}">
+              <select value="{{ newUserForm.subjectId }}" onChange="{{ newUserForm.onSubjectSelectChange }}" style="margin-bottom:6px;background:{{ theme.bg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}">
+                <option value="">{{ t.pickSubjectPlaceholder }}</option>
+                <sc-for list="{{ subjectSelectOptions }}" as="so" hint-placeholder-count="2">
+                  <option value="{{ so.value }}">{{ so.label }}</option>
+                </sc-for>
+              </select>
+            </sc-if>
+
+            <sc-if value="{{ showNewSubjectFields }}" hint-placeholder-val="{{ false }}">
+              <label style="font:600 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }}">{{ t.personName }}</label>
+              <input type="text" value="{{ newUserForm.newSubject.name }}" onChange="{{ onNewSubjectNameChange }}"
+                     style="margin-top:5px;margin-bottom:10px;background:{{ theme.bg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}"/>
+              <label style="font:600 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }}">{{ t.sexLabel }}</label>
+              <div style="display:flex;gap:8px;margin-top:5px;margin-bottom:10px">
+                <sc-for list="{{ sexOptions }}" as="sx" hint-placeholder-count="2">
+                  <button onClick="{{ sx.onSelect }}" style="flex:1;border:none;border-radius:10px;padding:9px;font:600 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:{{ sx.bg }};color:{{ sx.color }}">{{ sx.label }}</button>
+                </sc-for>
+              </div>
+              <label style="font:600 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext2 }}">{{ t.birthDate }}</label>
+              <input type="date" value="{{ newUserForm.newSubject.birthDate }}" onChange="{{ onNewSubjectBirthDateChange }}"
+                     style="margin-top:5px;margin-bottom:6px;background:{{ theme.bg }};border:1px solid {{ theme.border }};color:{{ theme.textStrong }}"/>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{ newUserForm.error }}" hint-placeholder-val="{{ false }}">
+            <div style="margin:8px 0;font:600 12px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:#d9534f">{{ newUserForm.error }}</div>
+          </sc-if>
+          <button onClick="{{ createUser }}" disabled="{{ newUserForm.loading }}" style="width:100%;margin-top:6px;border:none;border-radius:14px;padding:13px;font:600 15px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;cursor:pointer;background:linear-gradient(135deg,#7fc4a4,#4f9c7c);color:#ffffff;opacity:{{ newUserForm.buttonOpacity }}">{{ newUserForm.buttonLabel }}</button>
+        </div>
+
+        <!-- ===== help ===== -->
+        <div style="margin-top:18px;background:{{ theme.pillBg }};border-radius:16px;padding:16px">
+          <div style="font:700 13px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.textStrong }};margin-bottom:8px">{{ t.helpTitle }}</div>
+          <p style="margin:0 0 8px;font:400 12px/1.55 -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ t.helpCreate }}</p>
+          <p style="margin:0 0 8px;font:400 12px/1.55 -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ t.helpEdit }}</p>
+          <p style="margin:0 0 8px;font:400 12px/1.55 -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ t.helpUnassign }}</p>
+          <p style="margin:0;font:400 12px/1.55 -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:{{ theme.subtext }}">{{ t.helpDelete }}</p>
+        </div>
+      </div>
+    </sc-if>
+
+  </div>
+  </sc-if>
+  </div>
+
+  <!-- tab bar -->
+  <sc-if value="{{ showApp }}" hint-placeholder-val="{{ false }}">
+  <div class="tabbar" style="display:flex;border-top:0.5px solid {{ theme.border }};background:{{ theme.barBg }}">
+    <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="4">
+      <button onClick="{{ tab.onSelect }}" style="flex:1;border:none;background:transparent;padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:{{ tab.color }}">
+        <sc-if value="{{ tab.isDashboard }}" hint-placeholder-val="{{ false }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+        </sc-if>
+        <sc-if value="{{ tab.isDetail }}" hint-placeholder-val="{{ false }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></g></svg>
+        </sc-if>
+        <sc-if value="{{ tab.isHistory }}" hint-placeholder-val="{{ false }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2"/><path d="M12 8v4l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </sc-if>
+        <sc-if value="{{ tab.isAdmin }}" hint-placeholder-val="{{ false }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="2"/><line x1="12" y1="9" x2="12" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="9" y1="12" x2="15" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </sc-if>
+        <sc-if value="{{ tab.isUsers }}" hint-placeholder-val="{{ false }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 8.2a3 3 0 0 1 0 5.8M19 20c0-2.8-1.8-4.8-4-5.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </sc-if>
+        <span style="font:600 10px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif">{{ tab.label }}</span>
+      </button>
+    </sc-for>
+  </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const UI_ES = {
+  dashboard: 'Panel', detail: 'Detalle', history: 'Historial', admin: 'Registrar', usersTab: 'Usuarios',
+  pesoKg: 'Peso', grasaPct: '% Grasa', musculoPct: '% Músculo', masaVisceralPct: 'Visceral', imc: 'IMC', masaMagraKg: 'Masa magra',
+  somatoTitle: 'Somatotipo', endoLabel: 'Endo', mesoLabel: 'Meso', ectoLabel: 'Ecto',
+  sessionDate: 'Fecha de sesión', saveSession: 'Guardar sesión', savedMsg: '✓ Sesión guardada',
+  newEntry: '+ Nueva', newEntryLabel: 'Nueva sesión', editingEntry: 'Editando sesión del', savingLabel: 'Guardando…',
+  entryPicker: 'Sesión', expandAll: 'Expandir todo', collapseAll: 'Contraer todo',
+  deleteEntryBtn: 'Eliminar sesión', deletingEntry: 'Eliminando…',
+  confirmDeleteEntryTitle: '¿Eliminar esta sesión?', confirmDeleteEntryBody: 'Se borran permanentemente todas las mediciones registradas en esta fecha. Esta acción no se puede deshacer.',
+  basicas: 'Básicas', composicion: 'Composición corporal', circunferencias: 'Circunferencias', pliegues: 'Pliegues', diametros: 'Diámetros óseos', somatotipo: 'Somatotipo (opcional)',
+  appTitle: 'Body Composition Tracker', loginSubtitle: 'Inicia sesión para continuar',
+  username: 'Usuario', password: 'Contraseña', logIn: 'Entrar', loggingIn: 'Entrando…',
+  logout: 'Salir', existingUsers: 'Usuarios existentes', createUser: 'Crear usuario', resetPassword: 'Restablecer', newPassword: 'Nueva contraseña',
+  role: 'Rol', roleAdmin: 'Admin', roleUser: 'Usuario', linkedSubject: 'Registro vinculado',
+  createUserBtn: 'Crear usuario', creatingUser: 'Creando…', savePassword: 'Guardar contraseña', savingPassword: 'Guardando…',
+  fillAllFields: 'Completa usuario y contraseña', pickSubject: 'Elige a qué registro pertenece', usernameTaken: 'Ese usuario ya existe',
+  invalidLogin: 'Usuario o contraseña incorrectos', tooManyAttempts: 'Demasiados intentos. Espera unos minutos e intenta de nuevo.',
+  passwordTooShort: 'La contraseña debe tener al menos 12 caracteres', passwordHint: 'Mínimo 12 caracteres',
+  existingPerson: 'Registro existente', newPerson: 'Nuevo registro', personName: 'Nombre', birthDate: 'Fecha de nacimiento', sexLabel: 'Sexo',
+  fillSubjectFields: 'Completa nombre y fecha de nacimiento',
+  edit: 'Editar', delete: 'Eliminar', cancel: 'Cancelar', saveChanges: 'Guardar cambios', confirmDelete: 'Sí, eliminar',
+  pickSubjectPlaceholder: 'Selecciona un registro…', noLogin: 'Sin usuario',
+  people: 'Registros', addPerson: 'Agregar registro sin usuario', addPersonBtn: 'Agregar registro',
+  confirmDeleteUserTitle: '¿Eliminar este usuario?', confirmDeleteUserBody: 'Esto elimina su acceso; sus sesiones registradas no se borran y puedes crear un nuevo usuario para este registro después.',
+  confirmDeleteSubjectTitle: '¿Eliminar este registro?', confirmDeleteSubjectBody: 'Esto borra permanentemente su perfil, todas sus sesiones registradas y cualquier usuario vinculado. Esta acción no se puede deshacer.',
+  helpTitle: 'Cómo funciona', helpCreate: 'Crear y asignar: usa "Crear usuario" — elige "Registro existente" y selecciónalo de la lista, o "Nuevo registro" para crear su perfil y su acceso al mismo tiempo.',
+  helpEdit: 'Editar: pulsa "Editar" en un usuario para cambiar su nombre de usuario, rol o el registro vinculado. Pulsa "Editar" en un registro (sección Registros) para corregir su nombre, sexo o fecha de nacimiento.',
+  helpUnassign: 'Quitar el acceso sin borrar datos: pulsa "Eliminar" junto a un usuario. Solo se borra ese inicio de sesión — sus sesiones registradas permanecen intactas.',
+  helpDelete: 'Borrar un registro por completo: en la sección Registros, pulsa "Eliminar" y confirma. Esto borra su perfil, todas sus sesiones registradas y cualquier usuario vinculado — no se puede deshacer.',
+  searchPerson: 'Buscar registro…', noMatch: 'Sin resultados',
+};
+const UI_EN = {
+  dashboard: 'Dashboard', detail: 'Detail', history: 'History', admin: 'Log data', usersTab: 'Users',
+  pesoKg: 'Weight', grasaPct: 'Body fat', musculoPct: 'Muscle', masaVisceralPct: 'Visceral', imc: 'BMI', masaMagraKg: 'Lean mass',
+  somatoTitle: 'Somatotype', endoLabel: 'Endo', mesoLabel: 'Meso', ectoLabel: 'Ecto',
+  sessionDate: 'Session date', saveSession: 'Save session', savedMsg: '✓ Session saved',
+  newEntry: '+ New', newEntryLabel: 'New session', editingEntry: 'Editing session from', savingLabel: 'Saving…',
+  entryPicker: 'Session', expandAll: 'Expand all', collapseAll: 'Collapse all',
+  deleteEntryBtn: 'Delete session', deletingEntry: 'Deleting…',
+  confirmDeleteEntryTitle: 'Delete this session?', confirmDeleteEntryBody: 'This permanently removes every measurement logged for this date. It cannot be undone.',
+  basicas: 'Basics', composicion: 'Body composition', circunferencias: 'Circumferences', pliegues: 'Skinfolds', diametros: 'Bone breadths', somatotipo: 'Somatotype (optional)',
+  appTitle: 'Body Composition Tracker', loginSubtitle: 'Sign in to continue',
+  username: 'Username', password: 'Password', logIn: 'Log in', loggingIn: 'Logging in…',
+  logout: 'Log out', existingUsers: 'Existing users', createUser: 'Create user', resetPassword: 'Reset', newPassword: 'New password',
+  role: 'Role', roleAdmin: 'Admin', roleUser: 'User', linkedSubject: 'Linked record',
+  createUserBtn: 'Create user', creatingUser: 'Creating…', savePassword: 'Save password', savingPassword: 'Saving…',
+  fillAllFields: 'Enter a username and password', pickSubject: 'Pick which record this belongs to', usernameTaken: 'That username is already taken',
+  invalidLogin: 'Wrong username or password', tooManyAttempts: 'Too many attempts — wait a few minutes and try again.',
+  passwordTooShort: 'Password must be at least 12 characters', passwordHint: 'At least 12 characters',
+  existingPerson: 'Existing record', newPerson: 'New record', personName: 'Name', birthDate: 'Birth date', sexLabel: 'Sex',
+  fillSubjectFields: 'Enter a name and birth date',
+  edit: 'Edit', delete: 'Delete', cancel: 'Cancel', saveChanges: 'Save changes', confirmDelete: 'Yes, delete',
+  pickSubjectPlaceholder: 'Select a record…', noLogin: 'No login',
+  people: 'Records', addPerson: 'Add a record without a login', addPersonBtn: 'Add record',
+  confirmDeleteUserTitle: 'Delete this user?', confirmDeleteUserBody: "This removes their login only — their logged sessions stay intact, and you can create a new login for this record later.",
+  confirmDeleteSubjectTitle: 'Delete this record?', confirmDeleteSubjectBody: 'This permanently deletes their profile, all of their logged sessions, and any linked login. This cannot be undone.',
+  helpTitle: 'How this works', helpCreate: 'Create & assign: use "Create user" — pick "Existing record" and select it from the list, or "New record" to create their profile and login together.',
+  helpEdit: 'Edit: click "Edit" on a user to change their username, role, or linked record. Click "Edit" on a record (Records section) to fix their name, sex, or birth date.',
+  helpUnassign: 'Remove access without losing data: click "Delete" next to a user. Only that login is removed — their logged sessions stay intact.',
+  helpDelete: 'Delete a record entirely: in the Records section, click "Delete" and confirm. This removes their profile, all logged sessions, and any linked login — it cannot be undone.',
+  searchPerson: 'Search record…', noMatch: 'No matches',
+};
+
+// InBody-style palette — soft neutral page background, white/near-black
+// cards with a gentle shadow instead of a hard border, and a muted sage
+// green as the single accent (used for the ring, ticks, and "good" tone).
+// Light is the default; dark keeps the same shapes and accent, just inverted.
+const THEME = {
+  light: { bg: '#eef1f4', cardBg: '#ffffff', barBg: 'rgba(255,255,255,.85)', text: '#3f4750', textStrong: '#1c2126',
+    subtext: '#868f99', subtext2: '#aab1ba', border: '#e7e9ec', track: '#e5e8eb',
+    pillBg: '#eef0f3', pillText: '#6b7480', notchPill: '#d7dbe0', accent: '#4f9c7c',
+    cardShadow: '0 1px 2px rgba(16,24,32,.04), 0 4px 16px rgba(16,24,32,.06)' },
+  dark: { bg: '#131519', cardBg: '#1e2126', barBg: 'rgba(30,33,38,.85)', text: '#d7dadf', textStrong: '#f5f6f8',
+    subtext: 'rgba(215,218,223,.6)', subtext2: 'rgba(215,218,223,.32)', border: 'rgba(255,255,255,.08)', track: 'rgba(255,255,255,.09)',
+    pillBg: 'rgba(255,255,255,.06)', pillText: 'rgba(215,218,223,.65)', notchPill: '#131519', accent: '#5fbf95',
+    cardShadow: '0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.24)' },
+};
+const ACCENT_GRADIENT = ['#7fc4a4', '#4f9c7c'];
+
+const TONE_COLOR = { good: '#4f9c7c', ok: '#4d90c4', warn: '#dda13a', bad: '#d9534f', neutral: '#98a1ab' };
+const TONE_BG = { good: 'rgba(79,156,124,.15)', ok: 'rgba(77,144,196,.15)', warn: 'rgba(221,161,58,.15)', bad: 'rgba(217,83,79,.15)', neutral: 'rgba(152,161,171,.15)' };
+
+function fmt(v, dec) { return v == null || !isFinite(v) ? '\u2014' : v.toFixed(dec); }
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+function normalize(v, min, max) { return clamp01((v - min) / (max - min)); }
+function arrowChar(a) { return a === 'up' ? '\u2191' : a === 'down' ? '\u2193' : '\u2013'; }
+
+function deltaLocal(value, prev, direction, dec) {
+  if (value == null || prev == null || isNaN(value) || isNaN(prev)) return null;
+  const diff = value - prev;
+  const arrow = diff > 0.0001 ? 'up' : diff < -0.0001 ? 'down' : 'flat';
+  let tone = 'neutral';
+  if (Math.abs(diff) > 0.0001) {
+    if (direction === 'down') tone = diff < 0 ? 'good' : 'bad';
+    else if (direction === 'up') tone = diff > 0 ? 'good' : 'bad';
+  }
+  const text = arrow === 'flat' ? '\u2013' : arrowChar(arrow) + fmt(Math.abs(diff), dec);
+  return { diff, arrow, tone, text, color: TONE_COLOR[tone] };
+}
+
+function buildChart(values, dates, dec, w, h) {
+  const padX = 6, topPad = 20, botPad = 10;
+  const min = Math.min(...values), max = Math.max(...values);
+  const range = (max - min) || 1;
+  const usableH = h - topPad - botPad;
+  const step = (w - padX * 2) / ((values.length - 1) || 1);
+  const dots = values.map((v, i) => {
+    const x = padX + i * step;
+    const y = topPad + usableH - ((v - min) / range) * usableH;
+    const anchor = i === 0 ? 'start' : (i === values.length - 1 ? 'end' : 'middle');
+    const hTranslate = anchor === 'start' ? '0' : anchor === 'end' ? '-100%' : '-50%';
+    return {
+      x: x.toFixed(1), y: y.toFixed(1), valueText: v.toFixed(dec),
+      leftPct: ((x / w) * 100).toFixed(2), topPct: (((y - 9) / h) * 100).toFixed(2),
+      labelTransform: 'translate(' + hTranslate + ',-100%)',
+      dateTransform: 'translate(' + hTranslate + ',0)',
+    };
+  });
+  const linePoints = dots.map(d => d.x + ',' + d.y).join(' ');
+  return { linePoints, dots, dateLabels: dates };
+}
+
+function decFor(key) {
+  const map = { pesoKg: 1, estaturaCm: 1, imc: 2, grasaPct: 2, musculoPct: 2, masaVisceralPct: 1, masaOseaPct: 2, masaMagraKg: 2, endomorfia: 4, mesomorfia: 4, ectomorfia: 4 };
+  return map[key] != null ? map[key] : 1;
+}
+
+function getValue(session, cat, key) {
+  if (!session) return null;
+  if (cat.group === 'circ') return session.circ ? session.circ[key] : null;
+  if (cat.group === 'pliegues') return session.pliegues ? session.pliegues[key] : null;
+  if (cat.group === 'diametros') return session.diametros ? session.diametros[key] : null;
+  if (cat.group === 'somatotype') return session.somatotype ? session.somatotype[key] : null;
+  return session[key];
+}
+
+function groupDirection(cat) {
+  if (cat.group === 'pliegues') return 'down';
+  return 'neutral'; // circ, diametros — cosmetic measurements, no inherent good/bad
+}
+
+function bandRangeRows(bands, activeBandIndex, dec, suffix, lang) {
+  if (!bands) return [];
+  return bands.map((b, i) => {
+    const lo = i === 0 ? null : bands[i - 1].max;
+    let text;
+    if (i === 0) text = '\u2264 ' + b.max.toFixed(dec) + suffix;
+    else if (b.max === Infinity) text = '> ' + lo.toFixed(dec) + suffix;
+    else text = (lo.toFixed(dec) + '\u2013' + b.max.toFixed(dec)) + suffix;
+    const active = i === activeBandIndex;
+    return {
+      text, label: b[lang], tone: b.tone, active,
+      dotColor: TONE_COLOR[b.tone], rowBg: active ? TONE_BG[b.tone] : 'transparent',
+    };
+  });
+}
+
+// Plain-language read of a somatotype triplet — driven entirely by which
+// component(s) lead, so it holds for any endo/meso/ecto values, not just
+// today's sample data.
+const SOMATO_TRAIT = {
+  es: {
+    meso: 'una tendencia natural hacia el músculo, con una constitución fuerte y atlética',
+    endo: 'una tendencia natural a acumular más grasa corporal, con una constitución más suave y redondeada',
+    ecto: 'una tendencia natural a mantenerte delgado, con huesos ligeros y dificultad para subir de peso',
+  },
+  en: {
+    meso: 'a natural tendency toward muscle, with a strong, athletic build',
+    endo: 'a natural tendency to store more body fat, with a softer, rounder build',
+    ecto: 'a natural tendency to stay lean, with a light bone structure and a hard time gaining weight',
+  },
+};
+const SOMATO_PAIR = {
+  es: {
+    'meso-endo': 'una constitución fuerte, con tendencia tanto al músculo como a acumular grasa con facilidad',
+    'meso-ecto': 'una constitución delgada pero musculosa — atlética y esbelta a la vez',
+    'endo-ecto': 'una constitución de huesos ligeros y delgada, con cierta tendencia a acumular grasa',
+  },
+  en: {
+    'meso-endo': 'a strong build, with a tendency toward both muscle and storing fat easily',
+    'meso-ecto': 'a lean but muscular build — athletic and slender at once',
+    'endo-ecto': 'a light-boned, slender build with some tendency to store fat',
+  },
+};
+const SOMATO_BALANCED = {
+  es: 'una constitución equilibrada, sin una tendencia clara hacia la grasa, el músculo o la delgadez',
+  en: 'a balanced build, without a strong lean toward fat, muscle, or slenderness',
+};
+const SOMATO_CLOSER = {
+  es: 'Esto refleja tu forma corporal natural, no tu nivel de salud ni de condición física.',
+  en: 'This reflects your natural body shape, not your fitness or health level.',
+};
+const SOMATO_PAIR_ORDER = ['meso', 'endo', 'ecto'];
+
+function somatoInterpretation(endo, meso, ecto, lang) {
+  if ([endo, meso, ecto].some(v => v == null || isNaN(v))) return null;
+  const sorted = [{ k: 'endo', v: endo }, { k: 'meso', v: meso }, { k: 'ecto', v: ecto }].sort((a, b) => b.v - a.v);
+  const gapTop = sorted[0].v - sorted[1].v;
+  const gapMid = sorted[1].v - sorted[2].v;
+  let phrase;
+  if (gapTop <= 1 && gapMid <= 1) {
+    phrase = SOMATO_BALANCED[lang];
+  } else if (gapTop <= 1) {
+    const pairKey = [sorted[0].k, sorted[1].k].sort((a, b) => SOMATO_PAIR_ORDER.indexOf(a) - SOMATO_PAIR_ORDER.indexOf(b)).join('-');
+    phrase = SOMATO_PAIR[lang][pairKey];
+  } else {
+    phrase = SOMATO_TRAIT[lang][sorted[0].k];
+  }
+  const prefix = lang === 'es' ? 'Con estos valores, tienes ' : 'With these numbers, you have ';
+  return prefix + phrase + '. ' + SOMATO_CLOSER[lang];
+}
+
+class Component extends DCLogic {
+  state = {
+    subjectId: 'alex', lang: 'es', theme: 'light', tab: 'dashboard',
+    historyCategory: 'composicion', hoverDot: null, data: null, subjectsList: [], sessionsBySubject: {},
+    subjectPickerOpen: false, subjectPickerQuery: '',
+    openSections: { basicas: true, composicion: true, circunferencias: false, pliegues: false, diametros: false, somatotipo: false },
+    draft: null, showSaved: false, expandedRows: {}, editingDate: null, saving: false, saveError: null, loadError: null,
+    deleteEntryConfirm: false, deletingEntry: false, deleteEntryError: null,
+    // auth
+    authChecked: false, authUser: null,
+    loginForm: { username: '', password: '', error: null, loading: false },
+    // site-admin: users list + its per-row panels (reset password / edit / delete confirm)
+    usersList: [], resetPasswordFor: null, resetPasswordDraft: '', resetPasswordError: null, resetPasswordSavingId: null,
+    editUserFor: null, editUserDraft: { username: '', role: 'user', subjectId: '' }, editUserError: null, editUserSaving: false,
+    deleteUserConfirmFor: null, deleteUserError: null, deleteUserDeleting: false,
+    newUserForm: {
+      username: '', password: '', role: 'user', subjectMode: 'existing', subjectId: '',
+      newSubject: { name: '', sex: 'F', birthDate: '' }, error: null, loading: false,
+    },
+    // site-admin: people (subjects) list + its per-row panels, and the standalone "add person" form
+    editSubjectFor: null, editSubjectDraft: { name: '', sex: 'F', birthDate: '' }, editSubjectError: null, editSubjectSaving: false,
+    deleteSubjectConfirmFor: null, deleteSubjectError: null, deleteSubjectDeleting: false,
+    newSubjectOnlyForm: { name: '', sex: 'F', birthDate: '', error: null, loading: false },
+  };
+
+  // Sessions for the current subject, as last fetched from the API.
+  getMergedSessions() {
+    const data = this.state.data;
+    if (!data) return [];
+    const raw = this.state.sessionsBySubject[this.state.subjectId] || [];
+    return raw.map(data.computeDerived).sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  componentDidMount() {
+    this.checkAuth();
+  }
+
+  async checkAuth() {
+    try {
+      const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+      if (res.ok) {
+        const me = await res.json();
+        this.setState({ authChecked: true, authUser: me }, () => this.afterLogin());
+      } else {
+        this.setState({ authChecked: true, authUser: null });
+      }
+    } catch (e) {
+      this.setState({ authChecked: true, authUser: null });
+    }
+  }
+
+  // Fetches the subject list this logged-in user is allowed to see — the
+  // backend already scopes this (a regular user only gets their own subject
+  // back; an admin gets everyone) — so the frontend just renders what it's given.
+  async loadSubjects() {
+    const res = await fetch('/api/subjects', { credentials: 'same-origin' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const subjectsList = await res.json();
+    this.setState({ subjectsList });
+    return subjectsList;
+  }
+
+  // Loads the static data module (labels/bands/derivations — not identity)
+  // plus the subject list and sessions this logged-in user is allowed to see.
+  afterLogin() {
+    import('./mock-data.js').then(async (mod) => {
+      let subjectsList = [];
+      const sessionsBySubject = {};
+      try {
+        subjectsList = await this.loadSubjects();
+        await Promise.all(subjectsList.map(async (s) => {
+          const res = await fetch('/api/subjects/' + s.id + '/sessions', { credentials: 'same-origin' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          sessionsBySubject[s.id] = await res.json();
+        }));
+        this.setState({
+          data: mod, subjectsList, sessionsBySubject,
+          subjectId: subjectsList[0] ? subjectsList[0].id : this.state.subjectId,
+        }, () => this.resetDraft());
+      } catch (e) {
+        console.error('[bodycomp] failed to load subjects/sessions from API', e);
+        this.setState({ data: mod, subjectsList, sessionsBySubject, loadError: String(e.message || e) }, () => this.resetDraft());
+      }
+      if (this.state.authUser.role === 'admin') this.loadUsers();
+    });
+  }
+
+  setLoginField(key, value) {
+    this.setState((s) => ({ loginForm: { ...s.loginForm, [key]: value, error: null } }));
+  }
+
+  async submitLogin() {
+    const { username, password } = this.state.loginForm;
+    const t = this.state.lang === 'es' ? UI_ES : UI_EN;
+    if (!username || !password) {
+      this.setState((s) => ({ loginForm: { ...s.loginForm, error: t.fillAllFields } }));
+      return;
+    }
+    this.setState((s) => ({ loginForm: { ...s.loginForm, loading: true, error: null } }));
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ username, password }),
+      });
+      if (!res.ok) throw new Error(res.status === 429 ? 'rate-limited' : 'invalid');
+      const me = await res.json();
+      this.setState({ authUser: me, loginForm: { username: '', password: '', error: null, loading: false } }, () => this.afterLogin());
+    } catch (e) {
+      const msg = e.message === 'rate-limited' ? t.tooManyAttempts : t.invalidLogin;
+      this.setState((s) => ({ loginForm: { ...s.loginForm, loading: false, error: msg } }));
+    }
+  }
+
+  async logout() {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+    } catch (e) { /* best-effort — we clear local state regardless */ }
+    this.setState({
+      authUser: null, data: null, sessionsBySubject: {}, usersList: [], tab: 'dashboard',
+      loginForm: { username: '', password: '', error: null, loading: false },
+    });
+  }
+
+  // ---------- site-admin: user management ----------
+  async loadUsers() {
+    try {
+      const res = await fetch('/api/admin/users', { credentials: 'same-origin' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const users = await res.json();
+      this.setState({ usersList: users });
+    } catch (e) {
+      console.error('[bodycomp] failed to load users', e);
+    }
+  }
+
+  setNewUserField(key, value) {
+    this.setState((s) => ({ newUserForm: { ...s.newUserForm, [key]: value, error: null } }));
+  }
+  selectNewUserRole(role) {
+    this.setState((s) => ({ newUserForm: { ...s.newUserForm, role, subjectId: role === 'admin' ? '' : s.newUserForm.subjectId, error: null } }));
+  }
+  selectNewUserSubject(id) {
+    this.setState((s) => ({ newUserForm: { ...s.newUserForm, subjectId: id, error: null } }));
+  }
+  selectNewUserSubjectMode(mode) {
+    this.setState((s) => ({ newUserForm: { ...s.newUserForm, subjectMode: mode, error: null } }));
+  }
+  setNewSubjectField(key, value) {
+    this.setState((s) => ({ newUserForm: { ...s.newUserForm, newSubject: { ...s.newUserForm.newSubject, [key]: value }, error: null } }));
+  }
+  selectNewSubjectSex(sex) {
+    this.setState((s) => ({ newUserForm: { ...s.newUserForm, newSubject: { ...s.newUserForm.newSubject, sex }, error: null } }));
+  }
+
+  blankNewUserForm() {
+    return {
+      username: '', password: '', role: 'user', subjectMode: 'existing', subjectId: '',
+      newSubject: { name: '', sex: 'F', birthDate: '' }, error: null, loading: false,
+    };
+  }
+
+  async createUser() {
+    const f = this.state.newUserForm;
+    const t = this.state.lang === 'es' ? UI_ES : UI_EN;
+    if (!f.username || !f.password) {
+      this.setState((s) => ({ newUserForm: { ...s.newUserForm, error: t.fillAllFields } }));
+      return;
+    }
+    if (f.password.length < 12) {
+      this.setState((s) => ({ newUserForm: { ...s.newUserForm, error: t.passwordTooShort } }));
+      return;
+    }
+    if (f.role === 'user' && f.subjectMode === 'existing' && !f.subjectId) {
+      this.setState((s) => ({ newUserForm: { ...s.newUserForm, error: t.pickSubject } }));
+      return;
+    }
+    if (f.role === 'user' && f.subjectMode === 'new' && (!f.newSubject.name || !f.newSubject.birthDate)) {
+      this.setState((s) => ({ newUserForm: { ...s.newUserForm, error: t.fillSubjectFields } }));
+      return;
+    }
+    this.setState((s) => ({ newUserForm: { ...s.newUserForm, loading: true, error: null } }));
+    try {
+      let subjectId = f.subjectId;
+      if (f.role === 'user' && f.subjectMode === 'new') {
+        const subjRes = await fetch('/api/admin/subjects', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+          body: JSON.stringify({ name: f.newSubject.name, sex: f.newSubject.sex, birthDate: f.newSubject.birthDate }),
+        });
+        if (!subjRes.ok) {
+          const body = await subjRes.json().catch(() => ({}));
+          throw new Error(body.error || ('HTTP ' + subjRes.status));
+        }
+        const newSubject = await subjRes.json();
+        subjectId = newSubject.id;
+        await this.loadSubjects();
+      }
+      const res = await fetch('/api/admin/users', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ username: f.username, password: f.password, role: f.role, subjectId: f.role === 'user' ? subjectId : undefined }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error === 'username already exists' ? t.usernameTaken : (body.error || ('HTTP ' + res.status)));
+      }
+      this.setState({ newUserForm: this.blankNewUserForm() });
+      this.loadUsers();
+    } catch (e) {
+      this.setState((s) => ({ newUserForm: { ...s.newUserForm, loading: false, error: e.message } }));
+    }
+  }
+
+  toggleResetPassword(userId) {
+    this.setState((s) => ({
+      resetPasswordFor: s.resetPasswordFor === userId ? null : userId,
+      resetPasswordDraft: '', resetPasswordError: null,
+      editUserFor: null, deleteUserConfirmFor: null,
+    }));
+  }
+  setResetPasswordDraft(value) {
+    this.setState({ resetPasswordDraft: value, resetPasswordError: null });
+  }
+
+  async submitResetPassword(userId) {
+    const password = this.state.resetPasswordDraft;
+    const t = this.state.lang === 'es' ? UI_ES : UI_EN;
+    if (!password) { this.setState({ resetPasswordError: t.fillAllFields }); return; }
+    if (password.length < 12) { this.setState({ resetPasswordError: t.passwordTooShort }); return; }
+    this.setState({ resetPasswordSavingId: userId });
+    try {
+      const res = await fetch('/api/admin/users/' + userId + '/password', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ password }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || ('HTTP ' + res.status));
+      }
+      this.setState({ resetPasswordFor: null, resetPasswordDraft: '', resetPasswordSavingId: null, resetPasswordError: null });
+    } catch (e) {
+      this.setState({ resetPasswordSavingId: null, resetPasswordError: String(e.message || e) });
+    }
+  }
+
+  // ---------- site-admin: edit / delete a user login ----------
+  toggleEditUser(userId) {
+    this.setState((s) => {
+      if (s.editUserFor === userId) return { editUserFor: null };
+      const u = s.usersList.find((x) => x.id === userId);
+      return {
+        editUserFor: userId,
+        editUserDraft: { username: u.username, role: u.role, subjectId: u.subjectId || '' },
+        editUserError: null,
+        resetPasswordFor: null, deleteUserConfirmFor: null,
+      };
+    });
+  }
+  setEditUserField(key, value) {
+    this.setState((s) => ({ editUserDraft: { ...s.editUserDraft, [key]: value }, editUserError: null }));
+  }
+  selectEditUserRole(role) {
+    this.setState((s) => ({
+      editUserDraft: { ...s.editUserDraft, role, subjectId: role === 'admin' ? '' : s.editUserDraft.subjectId },
+      editUserError: null,
+    }));
+  }
+
+  async saveEditUser(userId) {
+    const d = this.state.editUserDraft;
+    const t = this.state.lang === 'es' ? UI_ES : UI_EN;
+    if (!d.username) { this.setState({ editUserError: t.fillAllFields }); return; }
+    if (d.role === 'user' && !d.subjectId) { this.setState({ editUserError: t.pickSubject }); return; }
+    this.setState({ editUserSaving: true, editUserError: null });
+    try {
+      const res = await fetch('/api/admin/users/' + userId, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ username: d.username, role: d.role, subjectId: d.role === 'user' ? d.subjectId : undefined }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error === 'username already exists' ? t.usernameTaken : (body.error || ('HTTP ' + res.status)));
+      }
+      this.setState({ editUserFor: null, editUserSaving: false });
+      this.loadUsers();
+    } catch (e) {
+      this.setState({ editUserSaving: false, editUserError: e.message });
+    }
+  }
+
+  toggleDeleteUserConfirm(userId) {
+    this.setState((s) => ({
+      deleteUserConfirmFor: s.deleteUserConfirmFor === userId ? null : userId,
+      deleteUserError: null, resetPasswordFor: null, editUserFor: null,
+    }));
+  }
+
+  async confirmDeleteUser(userId) {
+    this.setState({ deleteUserDeleting: true, deleteUserError: null });
+    try {
+      const res = await fetch('/api/admin/users/' + userId, { method: 'DELETE', credentials: 'same-origin' });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || ('HTTP ' + res.status));
+      }
+      this.setState({ deleteUserConfirmFor: null, deleteUserDeleting: false });
+      this.loadUsers();
+    } catch (e) {
+      this.setState({ deleteUserDeleting: false, deleteUserError: e.message });
+    }
+  }
+
+  // ---------- site-admin: edit / delete a person (subject) ----------
+  toggleEditSubject(id) {
+    this.setState((s) => {
+      if (s.editSubjectFor === id) return { editSubjectFor: null };
+      const subj = s.subjectsList.find((x) => x.id === id);
+      return {
+        editSubjectFor: id,
+        editSubjectDraft: { name: subj.name, sex: subj.sex, birthDate: subj.birthDate },
+        editSubjectError: null, deleteSubjectConfirmFor: null,
+      };
+    });
+  }
+  setEditSubjectField(key, value) {
+    this.setState((s) => ({ editSubjectDraft: { ...s.editSubjectDraft, [key]: value }, editSubjectError: null }));
+  }
+  selectEditSubjectSex(sex) {
+    this.setState((s) => ({ editSubjectDraft: { ...s.editSubjectDraft, sex }, editSubjectError: null }));
+  }
+
+  async saveEditSubject(id) {
+    const d = this.state.editSubjectDraft;
+    const t = this.state.lang === 'es' ? UI_ES : UI_EN;
+    if (!d.name || !d.birthDate) { this.setState({ editSubjectError: t.fillSubjectFields }); return; }
+    this.setState({ editSubjectSaving: true, editSubjectError: null });
+    try {
+      const res = await fetch('/api/admin/subjects/' + id, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ name: d.name, sex: d.sex, birthDate: d.birthDate }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || ('HTTP ' + res.status));
+      }
+      this.setState({ editSubjectFor: null, editSubjectSaving: false });
+      await this.loadSubjects();
+      this.loadUsers(); // the edited subject's name may be shown against any linked user rows
+    } catch (e) {
+      this.setState({ editSubjectSaving: false, editSubjectError: e.message });
+    }
+  }
+
+  toggleDeleteSubjectConfirm(id) {
+    this.setState((s) => ({
+      deleteSubjectConfirmFor: s.deleteSubjectConfirmFor === id ? null : id,
+      deleteSubjectError: null, editSubjectFor: null,
+    }));
+  }
+
+  async confirmDeleteSubject(id) {
+    this.setState({ deleteSubjectDeleting: true, deleteSubjectError: null });
+    try {
+      const res = await fetch('/api/admin/subjects/' + id, { method: 'DELETE', credentials: 'same-origin' });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || ('HTTP ' + res.status));
+      }
+      const subjectsList = await this.loadSubjects();
+      this.setState((s) => {
+        const sessionsBySubject = { ...s.sessionsBySubject };
+        delete sessionsBySubject[id];
+        const stillValid = subjectsList.some((sub) => sub.id === s.subjectId);
+        return {
+          sessionsBySubject,
+          subjectId: stillValid ? s.subjectId : (subjectsList[0] ? subjectsList[0].id : s.subjectId),
+          deleteSubjectConfirmFor: null, deleteSubjectDeleting: false, deleteSubjectError: null,
+        };
+      }, () => { this.resetDraft(); this.loadUsers(); });
+    } catch (e) {
+      this.setState({ deleteSubjectDeleting: false, deleteSubjectError: e.message });
+    }
+  }
+
+  // ---------- site-admin: add a person without creating a login ----------
+  setNewSubjectOnlyField(key, value) {
+    this.setState((s) => ({ newSubjectOnlyForm: { ...s.newSubjectOnlyForm, [key]: value, error: null } }));
+  }
+  selectNewSubjectOnlySex(sex) {
+    this.setState((s) => ({ newSubjectOnlyForm: { ...s.newSubjectOnlyForm, sex, error: null } }));
+  }
+
+  async createSubjectOnly() {
+    const f = this.state.newSubjectOnlyForm;
+    const t = this.state.lang === 'es' ? UI_ES : UI_EN;
+    if (!f.name || !f.birthDate) {
+      this.setState((s) => ({ newSubjectOnlyForm: { ...s.newSubjectOnlyForm, error: t.fillSubjectFields } }));
+      return;
+    }
+    this.setState((s) => ({ newSubjectOnlyForm: { ...s.newSubjectOnlyForm, loading: true, error: null } }));
+    try {
+      const res = await fetch('/api/admin/subjects', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ name: f.name, sex: f.sex, birthDate: f.birthDate }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || ('HTTP ' + res.status));
+      }
+      this.setState({ newSubjectOnlyForm: { name: '', sex: 'F', birthDate: '', error: null, loading: false } });
+      await this.loadSubjects();
+    } catch (e) {
+      this.setState((s) => ({ newSubjectOnlyForm: { ...s.newSubjectOnlyForm, loading: false, error: e.message } }));
+    }
+  }
+
+  resetDraft() {
+    const data = this.state.data;
+    if (!data) return;
+    const sessions = this.getMergedSessions();
+    const last = sessions[sessions.length - 1];
+    this.setState({
+      editingDate: null,
+      deleteEntryConfirm: false, deleteEntryError: null,
+      draft: {
+        date: '2026-07-02', pesoKg: '', estaturaCm: last ? String(last.estaturaCm) : '',
+        grasaPct: '', musculoPct: '', masaVisceralPct: '', masaOseaPct: '',
+        circ: { brazo: '', brazoContraido: '', cintura: '', abdomen: '', cadera: '', musloSuperior: '', musloInferior: '', pantorrilla: '' },
+        pliegues: { tricep: '', bicep: '', subescapular: '', crestaIliaca: '', supraespinal: '', abdominal: '', muslo: '', pantorrilla: '' },
+        diametros: {
+          humeral: last && last.diametros ? String(last.diametros.humeral) : '',
+          femoral: last && last.diametros ? String(last.diametros.femoral) : '',
+          bioestiloideo: last && last.diametros ? String(last.diametros.bioestiloideo) : '',
+        },
+        somatotype: { endomorfia: '', mesomorfia: '', ectomorfia: '' },
+      },
+    });
+  }
+
+  // Loads a previously saved session (seed or custom) into the draft for editing.
+  editEntry(date) {
+    const session = this.getMergedSessions().find(s => s.date === date);
+    if (!session) return;
+    const str = v => (v == null ? '' : String(v));
+    const strGroup = obj => Object.fromEntries(Object.entries(obj || {}).map(([k, v]) => [k, str(v)]));
+    this.setState({
+      editingDate: date,
+      deleteEntryConfirm: false, deleteEntryError: null,
+      draft: {
+        date: session.date, pesoKg: str(session.pesoKg), estaturaCm: str(session.estaturaCm),
+        grasaPct: str(session.grasaPct), musculoPct: str(session.musculoPct),
+        masaVisceralPct: str(session.masaVisceralPct), masaOseaPct: str(session.masaOseaPct),
+        circ: strGroup(session.circ), pliegues: strGroup(session.pliegues), diametros: strGroup(session.diametros),
+        somatotype: session.somatotype ? strGroup(session.somatotype) : { endomorfia: '', mesomorfia: '', ectomorfia: '' },
+      },
+    });
+  }
+
+  selectSubject(id) { this.setState({ subjectId: id }, () => this.resetDraft()); }
+  toggleSubjectPicker() {
+    this.setState((s) => ({ subjectPickerOpen: !s.subjectPickerOpen, subjectPickerQuery: '' }));
+  }
+  setSubjectPickerQuery(value) {
+    this.setState({ subjectPickerQuery: value });
+  }
+  selectSubjectFromPicker(id) {
+    this.selectSubject(id);
+    this.setState({ subjectPickerOpen: false, subjectPickerQuery: '' });
+  }
+  toggleLang() { this.setState(s => ({ lang: s.lang === 'es' ? 'en' : 'es' })); }
+  toggleTheme() {
+    this.setState(s => ({ theme: s.theme === 'dark' ? 'light' : 'dark' }), () => {
+      const meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', THEME[this.state.theme].bg);
+    });
+  }
+  selectTab(tab) { this.setState({ tab, showSaved: false }); }
+  selectHistoryCategory(key) { this.setState({ historyCategory: key, hoverDot: null }); }
+  setHoverDot(chartKey, idx) { this.setState({ hoverDot: { chartKey, idx } }); }
+  clearHoverDot() { this.setState({ hoverDot: null }); }
+  toggleHoverDot(chartKey, idx) {
+    this.setState(s => ({
+      hoverDot: (s.hoverDot && s.hoverDot.chartKey === chartKey && s.hoverDot.idx === idx) ? null : { chartKey, idx },
+    }));
+  }
+  toggleSection(key) { this.setState(s => ({ openSections: { ...s.openSections, [key]: !s.openSections[key] } })); }
+  setAllSections(open) {
+    this.setState(s => ({ openSections: Object.fromEntries(Object.keys(s.openSections).map(k => [k, open])) }));
+  }
+  toggleRowInfo(id) {
+    this.setState(s => {
+      const expandedRows = { ...s.expandedRows };
+      if (expandedRows[id]) delete expandedRows[id]; else expandedRows[id] = true;
+      return { expandedRows };
+    });
+  }
+  setAllDetailRows(open) {
+    const data = this.state.data;
+    if (!data) return;
+    const expandedRows = {};
+    if (open) data.CATEGORIES.forEach(cat => cat.metrics.forEach(key => { expandedRows[cat.key + '-' + key] = true; }));
+    this.setState({ expandedRows });
+  }
+
+  toggleDeleteEntryConfirm() {
+    this.setState(s => ({ deleteEntryConfirm: !s.deleteEntryConfirm, deleteEntryError: null }));
+  }
+
+  // Permanently removes the entry currently loaded for editing, then refreshes
+  // the session list so every tab reflects the deletion immediately.
+  async deleteEntry() {
+    const subjectId = this.state.subjectId;
+    const date = this.state.editingDate;
+    if (!date) return;
+    this.setState({ deletingEntry: true, deleteEntryError: null });
+    try {
+      const res = await fetch('/api/subjects/' + subjectId + '/sessions/' + date, { method: 'DELETE' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const listRes = await fetch('/api/subjects/' + subjectId + '/sessions');
+      if (!listRes.ok) throw new Error('HTTP ' + listRes.status);
+      const sessions = await listRes.json();
+      this.setState(s => ({
+        sessionsBySubject: { ...s.sessionsBySubject, [subjectId]: sessions },
+        deletingEntry: false, deleteEntryConfirm: false,
+      }), () => this.resetDraft());
+    } catch (e) {
+      console.error('[bodycomp] failed to delete session', e);
+      this.setState({ deletingEntry: false, deleteEntryError: String(e.message || e) });
+    }
+  }
+
+  setDraftField(path, value) {
+    this.setState(s => {
+      const draft = { ...s.draft };
+      if (path.indexOf('.') >= 0) {
+        const parts = path.split('.');
+        draft[parts[0]] = { ...draft[parts[0]], [parts[1]]: value };
+      } else {
+        draft[path] = value;
+      }
+      return { draft };
+    });
+  }
+
+  async saveSession() {
+    const draft = this.state.draft;
+    // blank stays blank (null) all the way to the database — it no longer
+    // silently becomes a real, misleading 0 for that metric.
+    const num = v => { if (v === '' || v == null) return null; const n = parseFloat(v); return isNaN(n) ? null : n; };
+    const hasNum = v => v !== '' && v != null && !isNaN(parseFloat(v));
+    const newSession = {
+      date: draft.date, pesoKg: num(draft.pesoKg), estaturaCm: num(draft.estaturaCm),
+      grasaPct: num(draft.grasaPct), musculoPct: num(draft.musculoPct),
+      masaVisceralPct: num(draft.masaVisceralPct), masaOseaPct: num(draft.masaOseaPct),
+      circ: Object.fromEntries(Object.entries(draft.circ).map(([k, v]) => [k, num(v)])),
+      pliegues: Object.fromEntries(Object.entries(draft.pliegues).map(([k, v]) => [k, num(v)])),
+      diametros: Object.fromEntries(Object.entries(draft.diametros).map(([k, v]) => [k, num(v)])),
+    };
+    if (hasNum(draft.somatotype.endomorfia) && hasNum(draft.somatotype.mesomorfia) && hasNum(draft.somatotype.ectomorfia)) {
+      newSession.somatotype = {
+        endomorfia: num(draft.somatotype.endomorfia), mesomorfia: num(draft.somatotype.mesomorfia), ectomorfia: num(draft.somatotype.ectomorfia),
+      };
+    }
+    const subjectId = this.state.subjectId;
+    const oldDate = this.state.editingDate;
+    this.setState({ saving: true, saveError: null });
+    try {
+      const putRes = await fetch('/api/subjects/' + subjectId + '/sessions/' + newSession.date, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newSession),
+      });
+      if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
+      // the date field itself was changed mid-edit — remove the row it used to live at
+      if (oldDate != null && oldDate !== newSession.date) {
+        await fetch('/api/subjects/' + subjectId + '/sessions/' + oldDate, { method: 'DELETE' });
+      }
+      const listRes = await fetch('/api/subjects/' + subjectId + '/sessions');
+      if (!listRes.ok) throw new Error('HTTP ' + listRes.status);
+      const sessions = await listRes.json();
+      this.setState(s => ({
+        sessionsBySubject: { ...s.sessionsBySubject, [subjectId]: sessions },
+        showSaved: true, tab: 'dashboard', editingDate: null, saving: false,
+      }), () => this.resetDraft());
+    } catch (e) {
+      console.error('[bodycomp] failed to save session', e);
+      this.setState({ saving: false, saveError: String(e.message || e) });
+    }
+  }
+
+  renderVals() {
+    const data = this.state.data;
+    const lang = this.state.lang;
+    const t = lang === 'es' ? UI_ES : UI_EN;
+    const theme0 = THEME[this.state.theme];
+    const authUser = this.state.authUser;
+    const isSiteAdmin = !!authUser && authUser.role === 'admin';
+
+    const loginShared = {
+      loginForm: {
+        ...this.state.loginForm,
+        buttonLabel: this.state.loginForm.loading ? t.loggingIn : t.logIn,
+        buttonOpacity: this.state.loginForm.loading ? '.6' : '1',
+      },
+      onLoginUsernameChange: (e) => this.setLoginField('username', e.target.value),
+      onLoginPasswordChange: (e) => this.setLoginField('password', e.target.value),
+      submitLogin: () => this.submitLogin(),
+      logout: () => this.logout(),
+      showLogin: this.state.authChecked && !authUser,
+      showApp: !!authUser,
+      authUser: authUser || { username: '' },
+    };
+
+    if (!authUser || !data || !this.state.draft) {
+      return {
+        ...loginShared,
+        tabs: [], segBars: [], cardsA: [], detailCategories: [], historyChips: [], historyCharts: [],
+        currentSubjectShortName: '', subjectPickerOpen: false, subjectPickerQuery: '', subjectPickerOptions: [], subjectPickerEmpty: false,
+        toggleSubjectPicker: () => {}, onSubjectPickerQueryChange: () => {},
+        adminSections: [], entryModeLabel: '', usersList: [], roleOptions: [], subjectSelectOptions: [],
+        entryOptions: [], entrySelectValue: '', onEntrySelectChange: () => {},
+        detailToggleAllLabel: '', toggleAllDetail: () => {}, adminToggleAllLabel: '', toggleAllAdmin: () => {},
+        showDeleteEntryButton: false, showDeleteEntryConfirm: false, toggleDeleteEntryConfirm: () => {}, confirmDeleteEntry: () => {},
+        deletingEntry: false, deleteEntryError: null, deleteEntryBtnLabel: '', deleteEntryOpacity: '1',
+        newUserForm: {
+          username: '', password: '', role: 'user', subjectMode: 'existing', subjectId: '',
+          newSubject: { name: '', sex: 'F', birthDate: '' }, error: null, buttonLabel: t.createUserBtn, buttonOpacity: '1',
+        },
+        showSubjectPicker: false, showExistingSubjectPicker: false, showNewSubjectFields: false, subjectModeOptions: [], sexOptions: [],
+        subjectsAdminList: [], newSubjectOnlySexOptions: [],
+        newSubjectOnlyForm: { name: '', sex: 'F', birthDate: '', error: null, buttonLabel: t.addPersonBtn, buttonOpacity: '1' },
+        createSubjectOnly: () => {},
+        t, theme: theme0, isDark: this.state.theme === 'dark', isLight: this.state.theme !== 'dark', langLabel: lang.toUpperCase(),
+        toggleLang: () => this.toggleLang(), toggleTheme: () => this.toggleTheme(), saveSession: () => {},
+        hasMultipleSubjects: false, hasSingleSubject: true,
+        isDashboard: true, isDetail: false, isHistory: false, isAdmin: false, isUsers: false, subjectName: '',
+        soma: null, hasSoma: false, draftDate: '', onDateChange: () => {}, showSaved: false,
+        saving: false, saveError: this.state.loadError, saveBtnLabel: t.saveSession, saveBtnOpacity: '1',
+      };
+    }
+
+    const isDark = this.state.theme === 'dark';
+    const theme = THEME[this.state.theme];
+    const subjectId = this.state.subjectId;
+    const subjectMeta = this.state.subjectsList.find(s => s.id === subjectId);
+    const sessions = this.getMergedSessions();
+    // A brand-new subject can have zero logged sessions — default to an
+    // empty object rather than crashing on session.someField below.
+    const session = sessions[sessions.length - 1] || {};
+    const prev = sessions.length > 1 ? sessions[sessions.length - 2] : session;
+
+    // The backend already scopes this list by role (regular users only get
+    // their own subject back; admins get everyone), so render what we're given.
+    const visibleSubjectMetas = this.state.subjectsList;
+    const hasMultipleSubjects = visibleSubjectMetas.length > 1;
+    const hasSingleSubject = !hasMultipleSubjects;
+
+    // Searchable "Persona" switcher — a dropdown (not pills) so it stays usable
+    // as the list of people grows, with a text filter to jump straight to one.
+    const currentSubjectMetaForPicker = visibleSubjectMetas.find(s => s.id === subjectId);
+    const currentSubjectShortName = currentSubjectMetaForPicker ? currentSubjectMetaForPicker.name.split(' ')[0] : '';
+    const pickerQuery = this.state.subjectPickerQuery.trim().toLowerCase();
+    const subjectPickerOptions = visibleSubjectMetas
+      .filter(s => !pickerQuery || s.name.toLowerCase().includes(pickerQuery))
+      .map(s => {
+        const selected = s.id === subjectId;
+        return {
+          id: s.id, name: s.name,
+          onSelect: () => this.selectSubjectFromPicker(s.id),
+          bg: selected ? theme.accent : 'transparent',
+          color: selected ? '#ffffff' : theme.text,
+        };
+      });
+
+    const TAB_DEFS = [
+      { key: 'dashboard', label: t.dashboard }, { key: 'detail', label: t.detail },
+      { key: 'history', label: t.history },
+      ...(isSiteAdmin ? [{ key: 'admin', label: t.admin }, { key: 'users', label: t.usersTab }] : []),
+    ];
+    const tabs = TAB_DEFS.map(tb => ({
+      key: tb.key, label: tb.label, onSelect: () => this.selectTab(tb.key),
+      color: this.state.tab === tb.key ? theme.accent : theme.subtext,
+      isDashboard: tb.key === 'dashboard', isDetail: tb.key === 'detail', isHistory: tb.key === 'history', isAdmin: tb.key === 'admin', isUsers: tb.key === 'users',
+    }));
+
+    // ---------- DASHBOARD ----------
+    const heroBand = data.classify('grasaPct', session.grasaPct);
+    const circumference = 2 * Math.PI * 86;
+    const heroFraction = normalize(session.grasaPct, 8, 40);
+    const bandDefs = [
+      { key: 'grasaPct', dec: 2, min: 8, max: 40 },
+      { key: 'musculoPct', dec: 2, min: 25, max: 55 },
+      { key: 'masaVisceralPct', dec: 1, min: 10, max: 40 },
+    ];
+    const segBars = bandDefs.map(b => {
+      const val = session[b.key], pv = prev[b.key];
+      const band = data.classify(b.key, val);
+      const delta = deltaLocal(val, pv, b.key === 'musculoPct' ? 'up' : 'down', b.dec);
+      const fillColor = band ? TONE_COLOR[band.tone] : TONE_COLOR.neutral;
+      // ticks mark this metric's real band boundaries (from data.BANDS), not generic thirds
+      const thresholds = (data.BANDS[b.key] || []).slice(0, -1).map(bd => bd.max);
+      const ticks = thresholds
+        .filter(m => m > b.min && m < b.max)
+        .map(m => ({ left: (normalize(m, b.min, b.max) * 100).toFixed(1) }));
+      return {
+        label: t[b.key], valueText: fmt(val, b.dec) + '%',
+        fillPct: (normalize(val, b.min, b.max) * 100).toFixed(1), fillColor, ticks,
+        bandLabel: band ? band[lang] : '', bandBg: fillColor,
+        deltaText: delta ? delta.text : '', deltaColor: delta ? delta.color : TONE_COLOR.neutral,
+      };
+    });
+    const cardDefs = [{ key: 'pesoKg', dec: 1, unit: 'kg' }, { key: 'imc', dec: 2, unit: '' }, { key: 'masaMagraKg', dec: 2, unit: 'kg' }];
+    const cardsA = cardDefs.map(c => {
+      const val = session[c.key], pv = prev[c.key];
+      const dir = c.key === 'masaMagraKg' ? 'up' : 'neutral';
+      const delta = deltaLocal(val, pv, dir, c.dec);
+      const band = data.classify(c.key, val);
+      return {
+        label: t[c.key], valueText: fmt(val, c.dec), unit: c.unit,
+        hasBadge: !!band, badgeLabel: band ? band[lang] : '', badgeBg: band ? TONE_COLOR[band.tone] : TONE_COLOR.neutral,
+        deltaText: delta ? delta.text : '', deltaColor: delta ? delta.color : TONE_COLOR.neutral,
+      };
+    });
+    // most recent entry that actually has somatotype data (it's an optional field)
+    const somaSource = sessions.slice().reverse().find(s => s.somatotype);
+    const hasSoma = !!somaSource;
+    let soma = null;
+    if (somaSource) {
+      const pt = data.somatoPoint(somaSource);
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const X_MIN = -9, X_MAX = 9, Y_MIN = -12, Y_MAX = 12;
+      const px = clamp(130 + clamp(pt.x, X_MIN, X_MAX) * ((234 - 26) / (X_MAX - X_MIN)), 26, 234);
+      const py = clamp(86 - clamp(pt.y, Y_MIN, Y_MAX) * ((152 - 10) / (Y_MAX - Y_MIN)), 10, 152);
+      soma = {
+        px: px.toFixed(1), py: py.toFixed(1),
+        dateLabel: somaSource.date.split('-').reverse().join('/'),
+        endoText: fmt(somaSource.somatotype.endomorfia, 1),
+        mesoText: fmt(somaSource.somatotype.mesomorfia, 1),
+        ectoText: fmt(somaSource.somatotype.ectomorfia, 1),
+      };
+    }
+
+    // ---------- DETAIL ----------
+    const detailCategories = data.CATEGORIES.map(cat => {
+      const rows = cat.metrics.map(key => {
+        const val = getValue(session, cat, key);
+        const pv = getValue(prev, cat, key);
+        const dec = decFor(key);
+        const dir = cat.key === 'composicion' ? (key === 'musculoPct' || key === 'masaMagraKg' ? 'up' : (key === 'masaOseaPct' ? 'neutral' : 'down')) : (cat.key === 'basicas' ? 'neutral' : groupDirection(cat));
+        const delta = deltaLocal(val, pv, dir, dec);
+        const bandDef = data.BANDS[key];
+        const band = bandDef ? data.classify(key, val) : null;
+        const suffix = key === 'imc' ? '' : (data.LABELS[key].unit ? '%' : '');
+        const rowId = cat.key + '-' + key;
+        return {
+          id: rowId,
+          label: data.LABELS[key][lang],
+          valueText: fmt(val, dec) + (cat.group ? '' : (key === 'grasaPct' || key === 'musculoPct' || key === 'masaVisceralPct' || key === 'masaOseaPct' ? '%' : '')),
+          unit: cat.group ? data.LABELS[key].unit : '',
+          hasBand: !!band, badgeLabel: band ? band[lang] : '', badgeBg: band ? TONE_COLOR[band.tone] : TONE_COLOR.neutral,
+          deltaText: delta ? delta.text : '', deltaColor: delta ? delta.color : TONE_COLOR.neutral,
+          expanded: !!this.state.expandedRows[rowId],
+          onToggle: () => this.toggleRowInfo(rowId),
+          chevron: this.state.expandedRows[rowId] ? '\u2212' : '+',
+          description: (data.DESCRIPTIONS[key] ? data.DESCRIPTIONS[key][lang] : ''),
+          hasBandTable: !!bandDef,
+          bandRows: bandDef ? bandRangeRows(bandDef, band ? band.bandIndex : -1, key === 'imc' ? 1 : 0, key === 'imc' ? '' : '%', lang) : [],
+        };
+      });
+      const footerNote = cat.group === 'somatotype'
+        ? somatoInterpretation(getValue(session, cat, 'endomorfia'), getValue(session, cat, 'mesomorfia'), getValue(session, cat, 'ectomorfia'), lang)
+        : null;
+      return { title: cat[lang], rows, footerNote };
+    });
+    const allDetailRowIds = data.CATEGORIES.flatMap(cat => cat.metrics.map(key => cat.key + '-' + key));
+    const allDetailOpen = allDetailRowIds.every(id => this.state.expandedRows[id]);
+
+    // ---------- HISTORY ----------
+    // Somatotype is charted on the dashboard's somatochart instead — its three
+    // components don't read well as separate line charts, so no pill for it here.
+    const historyCats = data.CATEGORIES.filter(cat => cat.key !== 'somatotipo');
+    const historyChips = historyCats.map(cat => ({
+      key: cat.key, label: cat[lang], onSelect: () => this.selectHistoryCategory(cat.key),
+      bg: this.state.historyCategory === cat.key ? '#ffffff' : theme.pillBg,
+      color: this.state.historyCategory === cat.key ? '#000000' : theme.pillText,
+    }));
+    const activeCat = historyCats.find(c => c.key === this.state.historyCategory) || historyCats[1];
+    const dateLabels = sessions.map(s => s.date.slice(5).split('-').reverse().join('/'));
+    const chartColors = ['#0a84ff', '#34c759', '#ff9500', '#af52de', '#ff375f', '#30b0c7', '#5e5ce6', '#ffd60a'];
+    const hoverDot = this.state.hoverDot;
+    const historyCharts = activeCat.metrics.map((key, i) => {
+      const values = sessions.map(s => getValue(s, activeCat, key));
+      if (values.some(v => v == null || isNaN(v))) return null;
+      const dec = decFor(key);
+      const chart = buildChart(values, dateLabels, dec, 320, 90);
+
+      // With few entries there's room to label everything; past that, only 3 dots
+      // get a permanent label (lowest / closest-to-average / highest) and the rest
+      // are revealed via hover/tap bubble so dense histories stay readable.
+      let highlightIdx;
+      if (values.length <= 5) {
+        highlightIdx = new Set(values.map((v, idx) => idx));
+      } else {
+        let minIdx = 0, maxIdx = 0;
+        values.forEach((v, idx) => { if (v < values[minIdx]) minIdx = idx; if (v > values[maxIdx]) maxIdx = idx; });
+        const avg = values.reduce((a, b) => a + b, 0) / values.length;
+        let avgIdx = 0, avgDiff = Infinity;
+        values.forEach((v, idx) => { const d = Math.abs(v - avg); if (d < avgDiff) { avgDiff = d; avgIdx = idx; } });
+        highlightIdx = new Set([minIdx, maxIdx, avgIdx]);
+      }
+
+      const dots = chart.dots.map((d, idx) => {
+        const highlighted = highlightIdx.has(idx);
+        const isHover = !!(hoverDot && hoverDot.chartKey === key && hoverDot.idx === idx);
+        return {
+          ...d,
+          r: highlighted || isHover ? 4 : 3,
+          labelText: highlighted ? d.valueText : '',
+          dateText: highlighted ? dateLabels[idx] : '',
+          showBubble: isHover,
+          bubbleText: d.valueText + (dateLabels[idx] ? ' · ' + dateLabels[idx] : ''),
+          onEnter: () => this.setHoverDot(key, idx),
+          onLeave: () => this.clearHoverDot(),
+          onTap: () => this.toggleHoverDot(key, idx),
+        };
+      });
+
+      const delta = deltaLocal(values[values.length - 1], values[values.length - 2], activeCat.key === 'composicion' && key !== 'musculoPct' && key !== 'masaMagraKg' ? 'down' : (key === 'masaOseaPct' ? 'neutral' : 'up'), dec);
+      const unit = data.LABELS[key].unit;
+      return {
+        label: data.LABELS[key][lang] + (unit ? ' (' + unit + ')' : ''), color: chartColors[i % chartColors.length],
+        linePoints: chart.linePoints, dots,
+        deltaText: delta ? delta.text : '', deltaColor: delta ? delta.color : TONE_COLOR.neutral,
+      };
+    }).filter(Boolean);
+
+    // ---------- ADMIN ----------
+    const editingDate = this.state.editingDate;
+    // Dropdown (not pills): "" means a fresh entry, any other value is the
+    // date of a stored session loaded for editing.
+    const entryOptions = sessions.slice().reverse().map(s => ({
+      value: s.date, label: s.date.split('-').reverse().join('/'),
+    }));
+    const entrySelectValue = editingDate == null ? '' : editingDate;
+    const onEntrySelectChange = (e) => {
+      const v = e.target.value;
+      if (v) this.editEntry(v); else this.resetDraft();
+    };
+    const allAdminOpen = Object.values(this.state.openSections).every(Boolean);
+    const entryModeLabel = editingDate
+      ? t.editingEntry + ' ' + editingDate.split('-').reverse().join('/')
+      : t.newEntryLabel;
+
+    const draft = this.state.draft;
+    const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+    const previewPeso = draft.pesoKg !== '' ? num(draft.pesoKg) : session.pesoKg;
+    const previewEstatura = draft.estaturaCm !== '' ? num(draft.estaturaCm) : session.estaturaCm;
+    const heightM = previewEstatura / 100;
+    const bmiPreview = heightM ? (previewPeso / (heightM * heightM)) : null;
+    const grasaKgPreview = draft.grasaPct !== '' ? previewPeso * (num(draft.grasaPct) / 100) : null;
+    const musculoKgPreview = draft.musculoPct !== '' ? previewPeso * (num(draft.musculoPct) / 100) : null;
+
+    const mkFields = (obj, groupKey) => Object.keys(obj).map(key => ({
+      key, label: data.LABELS[key][lang], unit: data.LABELS[key].unit || (groupKey === 'pliegues' ? 'mm' : (groupKey ? 'cm' : '')),
+      value: obj[key], placeholder: '0', onChange: (e) => this.setDraftField(groupKey ? groupKey + '.' + key : key, e.target.value),
+    }));
+
+    const adminSections = [
+      {
+        key: 'basicas', title: t.basicas, open: this.state.openSections.basicas, onToggle: () => this.toggleSection('basicas'), chevron: this.state.openSections.basicas ? '\u2212' : '+',
+        fields: [
+          { key: 'pesoKg', label: data.LABELS.pesoKg[lang], unit: 'kg', value: draft.pesoKg, placeholder: fmt(session.pesoKg, 1), onChange: (e) => this.setDraftField('pesoKg', e.target.value) },
+          { key: 'estaturaCm', label: data.LABELS.estaturaCm[lang], unit: 'cm', value: draft.estaturaCm, placeholder: fmt(session.estaturaCm, 1), onChange: (e) => this.setDraftField('estaturaCm', e.target.value) },
+        ],
+        hasPreview: bmiPreview != null,
+        previews: bmiPreview != null ? [{ label: t.imc, value: fmt(bmiPreview, 2) }] : [],
+      },
+      {
+        key: 'composicion', title: t.composicion, open: this.state.openSections.composicion, onToggle: () => this.toggleSection('composicion'), chevron: this.state.openSections.composicion ? '\u2212' : '+',
+        fields: [
+          { key: 'grasaPct', label: data.LABELS.grasaPct[lang], unit: '%', value: draft.grasaPct, placeholder: fmt(session.grasaPct, 2), onChange: (e) => this.setDraftField('grasaPct', e.target.value) },
+          { key: 'musculoPct', label: data.LABELS.musculoPct[lang], unit: '%', value: draft.musculoPct, placeholder: fmt(session.musculoPct, 2), onChange: (e) => this.setDraftField('musculoPct', e.target.value) },
+          { key: 'masaVisceralPct', label: data.LABELS.masaVisceralPct[lang], unit: '%', value: draft.masaVisceralPct, placeholder: fmt(session.masaVisceralPct, 1), onChange: (e) => this.setDraftField('masaVisceralPct', e.target.value) },
+          { key: 'masaOseaPct', label: data.LABELS.masaOseaPct[lang], unit: '%', value: draft.masaOseaPct, placeholder: fmt(session.masaOseaPct, 2), onChange: (e) => this.setDraftField('masaOseaPct', e.target.value) },
+        ],
+        hasPreview: grasaKgPreview != null || musculoKgPreview != null,
+        previews: [
+          ...(grasaKgPreview != null ? [{ label: data.LABELS.grasaKg[lang], value: fmt(grasaKgPreview, 2) + ' kg' }] : []),
+          ...(musculoKgPreview != null ? [{ label: data.LABELS.musculoKg[lang], value: fmt(musculoKgPreview, 2) + ' kg' }] : []),
+        ],
+      },
+      { key: 'circunferencias', title: t.circunferencias, open: this.state.openSections.circunferencias, onToggle: () => this.toggleSection('circunferencias'), chevron: this.state.openSections.circunferencias ? '\u2212' : '+', fields: mkFields(draft.circ, 'circ'), hasPreview: false, previews: [] },
+      { key: 'pliegues', title: t.pliegues, open: this.state.openSections.pliegues, onToggle: () => this.toggleSection('pliegues'), chevron: this.state.openSections.pliegues ? '\u2212' : '+', fields: mkFields(draft.pliegues, 'pliegues'), hasPreview: false, previews: [] },
+      { key: 'diametros', title: t.diametros, open: this.state.openSections.diametros, onToggle: () => this.toggleSection('diametros'), chevron: this.state.openSections.diametros ? '\u2212' : '+', fields: mkFields(draft.diametros, 'diametros'), hasPreview: false, previews: [] },
+      { key: 'somatotipo', title: t.somatotipo, open: this.state.openSections.somatotipo, onToggle: () => this.toggleSection('somatotipo'), chevron: this.state.openSections.somatotipo ? '\u2212' : '+', fields: mkFields(draft.somatotype, 'somatotype'), hasPreview: false, previews: [] },
+    ];
+
+    // ---------- USERS (site-admin only) ----------
+    // Shared dropdown options for "which person" — used by the create-user
+    // form and every row's inline edit panel alike.
+    const subjectSelectOptions = this.state.subjectsList.map(s => ({ value: s.id, label: s.name }));
+
+    const editRoleOptions = ['user', 'admin'].map(r => ({
+      key: r, label: r === 'admin' ? t.roleAdmin : t.roleUser, onSelect: () => this.selectEditUserRole(r),
+      bg: this.state.editUserDraft.role === r ? theme.accent : theme.pillBg,
+      color: this.state.editUserDraft.role === r ? '#ffffff' : theme.pillText,
+    }));
+
+    const usersList = this.state.usersList.map(u => {
+      const resetOpen = this.state.resetPasswordFor === u.id;
+      const resetSaving = this.state.resetPasswordSavingId === u.id;
+      const editOpen = this.state.editUserFor === u.id;
+      const deleteConfirmOpen = this.state.deleteUserConfirmFor === u.id;
+      return {
+        id: u.id, username: u.username,
+        roleLabel: u.role === 'admin' ? t.roleAdmin : t.roleUser,
+        roleBg: u.role === 'admin' ? TONE_COLOR.ok : TONE_COLOR.neutral,
+        subjectLabel: u.subjectName || '—',
+        resetOpen, resetDraft: resetOpen ? this.state.resetPasswordDraft : '',
+        resetError: resetOpen ? this.state.resetPasswordError : null,
+        resetSaving,
+        resetSaveLabel: resetSaving ? t.savingPassword : t.savePassword,
+        resetSaveOpacity: resetSaving ? '.6' : '1',
+        onToggleReset: () => this.toggleResetPassword(u.id),
+        onResetDraftChange: (e) => this.setResetPasswordDraft(e.target.value),
+        onSaveReset: () => this.submitResetPassword(u.id),
+
+        editOpen,
+        editUsername: editOpen ? this.state.editUserDraft.username : u.username,
+        onEditUsernameChange: (e) => this.setEditUserField('username', e.target.value),
+        editRoleOptions,
+        editShowSubjectPicker: editOpen && this.state.editUserDraft.role === 'user',
+        editSubjectId: editOpen ? this.state.editUserDraft.subjectId : '',
+        onEditSubjectChange: (e) => this.setEditUserField('subjectId', e.target.value),
+        editError: editOpen ? this.state.editUserError : null,
+        editSaving: this.state.editUserSaving,
+        editSaveLabel: this.state.editUserSaving ? t.savingLabel : t.saveChanges,
+        editSaveOpacity: this.state.editUserSaving ? '.6' : '1',
+        onToggleEdit: () => this.toggleEditUser(u.id),
+        onSaveEdit: () => this.saveEditUser(u.id),
+
+        deleteConfirmOpen,
+        deleteError: deleteConfirmOpen ? this.state.deleteUserError : null,
+        deleting: this.state.deleteUserDeleting,
+        deleteSaveLabel: this.state.deleteUserDeleting ? t.savingLabel : t.confirmDelete,
+        deleteSaveOpacity: this.state.deleteUserDeleting ? '.6' : '1',
+        onToggleDeleteConfirm: () => this.toggleDeleteUserConfirm(u.id),
+        onConfirmDelete: () => this.confirmDeleteUser(u.id),
+      };
+    });
+
+    const roleOptions = [
+      { key: 'user', label: t.roleUser, onSelect: () => this.selectNewUserRole('user') },
+      { key: 'admin', label: t.roleAdmin, onSelect: () => this.selectNewUserRole('admin') },
+    ].map(r => ({
+      ...r,
+      bg: this.state.newUserForm.role === r.key ? theme.accent : theme.pillBg,
+      color: this.state.newUserForm.role === r.key ? '#ffffff' : theme.pillText,
+    }));
+
+    const subjectModeOptions = [
+      { key: 'existing', label: t.existingPerson, onSelect: () => this.selectNewUserSubjectMode('existing') },
+      { key: 'new', label: t.newPerson, onSelect: () => this.selectNewUserSubjectMode('new') },
+    ].map(m => ({
+      ...m,
+      bg: this.state.newUserForm.subjectMode === m.key ? theme.accent : theme.pillBg,
+      color: this.state.newUserForm.subjectMode === m.key ? '#ffffff' : theme.pillText,
+    }));
+
+    const sexOptions = ['F', 'M'].map(sx => ({
+      key: sx, label: sx, onSelect: () => this.selectNewSubjectSex(sx),
+      bg: this.state.newUserForm.newSubject.sex === sx ? theme.accent : theme.pillBg,
+      color: this.state.newUserForm.newSubject.sex === sx ? '#ffffff' : theme.pillText,
+    }));
+
+    const newUserForm = {
+      ...this.state.newUserForm,
+      onSubjectSelectChange: (e) => this.selectNewUserSubject(e.target.value),
+      buttonLabel: this.state.newUserForm.loading ? t.creatingUser : t.createUserBtn,
+      buttonOpacity: this.state.newUserForm.loading ? '.6' : '1',
+    };
+
+    // ---------- PEOPLE / subjects (site-admin only) ----------
+    const editSubjectSexOptions = ['F', 'M'].map(sx => ({
+      key: sx, label: sx, onSelect: () => this.selectEditSubjectSex(sx),
+      bg: this.state.editSubjectDraft.sex === sx ? theme.accent : theme.pillBg,
+      color: this.state.editSubjectDraft.sex === sx ? '#ffffff' : theme.pillText,
+    }));
+
+    const subjectsAdminList = this.state.subjectsList.map(s => {
+      const editOpen = this.state.editSubjectFor === s.id;
+      const deleteConfirmOpen = this.state.deleteSubjectConfirmFor === s.id;
+      const linkedUsernames = this.state.usersList.filter(u => u.subjectId === s.id).map(u => u.username).join(', ');
+      return {
+        id: s.id, name: s.name,
+        metaLabel: s.sex + ' · ' + (s.birthDate ? s.birthDate.split('-').reverse().join('/') : '—'),
+        linkedLabel: linkedUsernames || t.noLogin,
+        editOpen,
+        editName: editOpen ? this.state.editSubjectDraft.name : s.name,
+        onEditNameChange: (e) => this.setEditSubjectField('name', e.target.value),
+        editSexOptions: editSubjectSexOptions,
+        editBirthDate: editOpen ? this.state.editSubjectDraft.birthDate : s.birthDate,
+        onEditBirthDateChange: (e) => this.setEditSubjectField('birthDate', e.target.value),
+        editError: editOpen ? this.state.editSubjectError : null,
+        editSaving: this.state.editSubjectSaving,
+        editSaveLabel: this.state.editSubjectSaving ? t.savingLabel : t.saveChanges,
+        editSaveOpacity: this.state.editSubjectSaving ? '.6' : '1',
+        onToggleEdit: () => this.toggleEditSubject(s.id),
+        onSaveEdit: () => this.saveEditSubject(s.id),
+        deleteConfirmOpen,
+        deleteError: deleteConfirmOpen ? this.state.deleteSubjectError : null,
+        deleting: this.state.deleteSubjectDeleting,
+        deleteSaveLabel: this.state.deleteSubjectDeleting ? t.savingLabel : t.confirmDelete,
+        deleteSaveOpacity: this.state.deleteSubjectDeleting ? '.6' : '1',
+        onToggleDeleteConfirm: () => this.toggleDeleteSubjectConfirm(s.id),
+        onConfirmDelete: () => this.confirmDeleteSubject(s.id),
+      };
+    });
+
+    const newSubjectOnlySexOptions = ['F', 'M'].map(sx => ({
+      key: sx, label: sx, onSelect: () => this.selectNewSubjectOnlySex(sx),
+      bg: this.state.newSubjectOnlyForm.sex === sx ? theme.accent : theme.pillBg,
+      color: this.state.newSubjectOnlyForm.sex === sx ? '#ffffff' : theme.pillText,
+    }));
+
+    const newSubjectOnlyForm = {
+      ...this.state.newSubjectOnlyForm,
+      onNameChange: (e) => this.setNewSubjectOnlyField('name', e.target.value),
+      onBirthDateChange: (e) => this.setNewSubjectOnlyField('birthDate', e.target.value),
+      buttonLabel: this.state.newSubjectOnlyForm.loading ? t.creatingUser : t.addPersonBtn,
+      buttonOpacity: this.state.newSubjectOnlyForm.loading ? '.6' : '1',
+    };
+
+    return {
+      ...loginShared,
+      theme, isDark, isLight: !isDark, subjectName: subjectMeta ? subjectMeta.name : '',
+      hasMultipleSubjects, hasSingleSubject,
+      currentSubjectShortName, subjectPickerOpen: this.state.subjectPickerOpen, subjectPickerQuery: this.state.subjectPickerQuery,
+      subjectPickerOptions, subjectPickerEmpty: subjectPickerOptions.length === 0,
+      toggleSubjectPicker: () => this.toggleSubjectPicker(),
+      onSubjectPickerQueryChange: (e) => this.setSubjectPickerQuery(e.target.value),
+      langLabel: lang.toUpperCase(), toggleLang: () => this.toggleLang(), toggleTheme: () => this.toggleTheme(),
+      t, tabs,
+      isDashboard: this.state.tab === 'dashboard', isDetail: this.state.tab === 'detail', isHistory: this.state.tab === 'history',
+      isAdmin: this.state.tab === 'admin', isUsers: this.state.tab === 'users',
+      heroValueText: fmt(session.grasaPct, 1) + '%', heroBandLabel: heroBand ? heroBand[lang] : '',
+      heroBandColor: TONE_COLOR[heroBand ? heroBand.tone : 'neutral'], heroBandBg: TONE_COLOR[heroBand ? heroBand.tone : 'neutral'],
+      heroCircumference: circumference.toFixed(1), heroDashOffset: (circumference * (1 - heroFraction)).toFixed(1),
+      segBars, cardsA, soma, hasSoma,
+      detailCategories,
+      detailToggleAllLabel: allDetailOpen ? t.collapseAll : t.expandAll,
+      toggleAllDetail: () => this.setAllDetailRows(!allDetailOpen),
+      historyChips, historyCharts,
+      adminSections, entryModeLabel, draftDate: draft.date, onDateChange: (e) => this.setDraftField('date', e.target.value),
+      entryOptions, entrySelectValue, onEntrySelectChange,
+      adminToggleAllLabel: allAdminOpen ? t.collapseAll : t.expandAll,
+      toggleAllAdmin: () => this.setAllSections(!allAdminOpen),
+      showDeleteEntryButton: editingDate != null && !this.state.deleteEntryConfirm,
+      showDeleteEntryConfirm: editingDate != null && this.state.deleteEntryConfirm,
+      toggleDeleteEntryConfirm: () => this.toggleDeleteEntryConfirm(),
+      confirmDeleteEntry: () => this.deleteEntry(),
+      deletingEntry: this.state.deletingEntry, deleteEntryError: this.state.deleteEntryError,
+      deleteEntryBtnLabel: this.state.deletingEntry ? t.deletingEntry : t.confirmDelete,
+      deleteEntryOpacity: this.state.deletingEntry ? '.6' : '1',
+      saveSession: () => this.saveSession(), showSaved: this.state.showSaved,
+      saving: this.state.saving, saveError: this.state.saveError,
+      saveBtnLabel: this.state.saving ? t.savingLabel : t.saveSession,
+      saveBtnOpacity: this.state.saving ? '.6' : '1',
+      usersList, roleOptions, subjectSelectOptions, subjectModeOptions, sexOptions, newUserForm,
+      showSubjectPicker: this.state.newUserForm.role === 'user',
+      showExistingSubjectPicker: this.state.newUserForm.role === 'user' && this.state.newUserForm.subjectMode === 'existing',
+      showNewSubjectFields: this.state.newUserForm.role === 'user' && this.state.newUserForm.subjectMode === 'new',
+      onNewUserUsernameChange: (e) => this.setNewUserField('username', e.target.value),
+      onNewUserPasswordChange: (e) => this.setNewUserField('password', e.target.value),
+      onNewSubjectNameChange: (e) => this.setNewSubjectField('name', e.target.value),
+      onNewSubjectBirthDateChange: (e) => this.setNewSubjectField('birthDate', e.target.value),
+      createUser: () => this.createUser(),
+      subjectsAdminList, newSubjectOnlySexOptions, newSubjectOnlyForm,
+      createSubjectOnly: () => this.createSubjectOnly(),
+    };
+  }
+}
+
+</script>
+</body>
+</html>
