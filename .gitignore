@@ -23,6 +23,12 @@ coverage/
 *.sql.gz
 db/backup-*.sql
 
+# Internal working docs — kept locally, not published to the repo
+/plans/
+/docs/
+/*.md
+!/README.md
+
 # OS / editor noise
 .DS_Store
 Thumbs.db
